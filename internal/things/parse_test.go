@@ -49,3 +49,39 @@ func TestParseTodos(t *testing.T) {
 		t.Fatalf("unexpected second todo %#v", todos[1])
 	}
 }
+
+func TestParseProjects(t *testing.T) {
+	t.Parallel()
+
+	record := "project-id-1" + todoFieldSeparator + "House" + todoFieldSeparator + "" + todoFieldSeparator + "open" + todoFieldSeparator + "Home" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + "2026-05-01" + todoFieldSeparator + ""
+
+	projects, err := parseProjects(record)
+	if err != nil {
+		t.Fatalf("parseProjects returned error: %v", err)
+	}
+
+	if len(projects) != 1 || projects[0].ID != "project-id-1" || projects[0].Name != "House" {
+		t.Fatalf("unexpected projects %#v", projects)
+	}
+	if projects[0].DueDate == nil || projects[0].DueDate.Format("2006-01-02") != "2026-05-01" {
+		t.Fatalf("unexpected project due date %#v", projects[0].DueDate)
+	}
+}
+
+func TestParseAreas(t *testing.T) {
+	t.Parallel()
+
+	record := "area-id-1" + todoFieldSeparator + "Home" + todoFieldSeparator + "Personal, House"
+
+	areas, err := parseAreas(record)
+	if err != nil {
+		t.Fatalf("parseAreas returned error: %v", err)
+	}
+
+	if len(areas) != 1 || areas[0].ID != "area-id-1" || areas[0].Name != "Home" {
+		t.Fatalf("unexpected areas %#v", areas)
+	}
+	if len(areas[0].TagNames) != 2 || areas[0].TagNames[1] != "House" {
+		t.Fatalf("unexpected area tags %#v", areas[0].TagNames)
+	}
+}

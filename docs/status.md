@@ -33,7 +33,8 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
   - `show`
 - Read commands implemented:
   - `get`
-  - `list inbox|today|anytime|upcoming|someday`
+  - `list inbox|today|anytime|upcoming|someday|projects|areas`
+  - `search`
 - macOS-only GoReleaser targets.
 - Unit tests for command behavior and path helpers.
 - Repo docs:
@@ -59,7 +60,8 @@ th cancel <id>
 th delete <id> --yes
 th show <id>
 th get <id>
-th list inbox|today|anytime|upcoming|someday
+th list inbox|today|anytime|upcoming|someday|projects|areas
+th search <query>
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
@@ -80,11 +82,13 @@ make build
 ./bin/th delete --help
 ./bin/th get --help
 ./bin/th list --help
+./bin/th search --help
 ```
 
 ## Known Follow-Up Work
 
-- Add `list projects`, `list areas`, and `search`.
 - Add JSON error output for `--json` mode.
 - Add interactive confirmation for destructive commands.
+- Add `trash empty --yes`.
+- Add `move`.
 - Add package-manager publishing only after the repo identity is stable.

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -42,14 +43,29 @@ func newGetCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 
 func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return &cobra.Command{
-		Use:     "list <inbox|today|anytime|upcoming|someday>",
-		Short:   "List Things to-dos",
+		Use:     "list <inbox|today|anytime|upcoming|someday|projects|areas>",
+		Short:   "List Things items",
 		Args:    cobra.ExactArgs(1),
-		Example: "  th list today\n  th list inbox --json",
+		Example: "  th list today\n  th list projects\n  th list inbox --json",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := requireThingsClient(runtime)
 			if err != nil {
 				return err
+			}
+
+			switch strings.ToLower(strings.TrimSpace(args[0])) {
+			case "projects":
+				projects, err := client.ListProjects(cmd.Context())
+				if err != nil {
+					return err
+				}
+				return writeProjects(runtime, root, projects)
+			case "areas":
+				areas, err := client.ListAreas(cmd.Context())
+				if err != nil {
+					return err
+				}
+				return writeAreas(runtime, root, areas)
 			}
 
 			list, err := normalizeList(args[0])
@@ -74,6 +90,72 @@ func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 			return nil
 		},
 	}
+}
+
+func newSearchCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	return &cobra.Command{
+		Use:     "search <query>",
+		Short:   "Search Things to-dos",
+		Args:    cobra.ExactArgs(1),
+		Example: "  th search milk\n  th search milk --json",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := requireThingsClient(runtime)
+			if err != nil {
+				return err
+			}
+
+			query := strings.TrimSpace(args[0])
+			if query == "" {
+				return newExitError(2, errors.New("query cannot be empty"))
+			}
+
+			todos, err := client.SearchTodos(cmd.Context(), query)
+			if err != nil {
+				return err
+			}
+
+			return writeTodos(runtime, root, todos)
+		},
+	}
+}
+
+func writeTodos(runtime app.Runtime, root *rootOptions, todos []things.Todo) error {
+	if root.json {
+		return output.JSON(runtime.Stdout, todos)
+	}
+
+	for _, todo := range todos {
+		if err := writeTodoLine(runtime, todo); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeProjects(runtime app.Runtime, root *rootOptions, projects []things.Project) error {
+	if root.json {
+		return output.JSON(runtime.Stdout, projects)
+	}
+
+	for _, project := range projects {
+		if err := writeProjectLine(runtime, project); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeAreas(runtime app.Runtime, root *rootOptions, areas []things.Area) error {
+	if root.json {
+		return output.JSON(runtime.Stdout, areas)
+	}
+
+	for _, area := range areas {
+		if err := writeAreaLine(runtime, area); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func writeTodo(runtime app.Runtime, todo things.Todo) error {
@@ -111,4 +193,12 @@ func writeTodo(runtime app.Runtime, todo things.Todo) error {
 
 func writeTodoLine(runtime app.Runtime, todo things.Todo) error {
 	return output.Line(runtime.Stdout, "%s\t%s", todo.ID, todo.Name)
+}
+
+func writeProjectLine(runtime app.Runtime, project things.Project) error {
+	return output.Line(runtime.Stdout, "%s\t%s", project.ID, project.Name)
+}
+
+func writeAreaLine(runtime app.Runtime, area things.Area) error {
+	return output.Line(runtime.Stdout, "%s\t%s", area.ID, area.Name)
 }

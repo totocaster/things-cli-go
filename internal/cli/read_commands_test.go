@@ -113,6 +113,106 @@ func TestListJSON(t *testing.T) {
 	}
 }
 
+func TestListProjectsText(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		projects: []things.Project{
+			{ID: "project-id-1", Name: "House", Status: "open"},
+			{ID: "project-id-2", Name: "Work", Status: "open"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "projects"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	got := strings.TrimSpace(rt.stdout.String())
+	want := "project-id-1\tHouse\nproject-id-2\tWork"
+	if got != want {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestListAreasJSON(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		areas: []things.Area{
+			{ID: "area-id-1", Name: "Home", TagNames: []string{"Personal"}},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "areas", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	var areas []things.Area
+	if err := json.Unmarshal(rt.stdout.Bytes(), &areas); err != nil {
+		t.Fatalf("failed to parse JSON output: %v", err)
+	}
+	if len(areas) != 1 || areas[0].ID != "area-id-1" {
+		t.Fatalf("unexpected areas %#v", areas)
+	}
+}
+
+func TestSearchText(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		search: []things.Todo{
+			{ID: "todo-id-1", Name: "Buy milk", Status: "open"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"search", " milk "})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if client.query != "milk" {
+		t.Fatalf("unexpected query %q", client.query)
+	}
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tBuy milk" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestSearchRejectsEmptyQuery(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"search", " "})
+
+	err := cmd.Execute()
+	if err == nil {
+		t.Fatal("expected command to fail")
+	}
+	if !strings.Contains(err.Error(), "query cannot be empty") {
+		t.Fatalf("unexpected error %q", err)
+	}
+}
+
 func TestListRejectsUnsupportedList(t *testing.T) {
 	t.Parallel()
 
@@ -120,7 +220,7 @@ func TestListRejectsUnsupportedList(t *testing.T) {
 	rt.runtime.Things = &fakeThingsClient{}
 
 	cmd := newRootCmd(rt.runtime)
-	cmd.SetArgs([]string{"list", "projects"})
+	cmd.SetArgs([]string{"list", "logbook"})
 
 	err := cmd.Execute()
 	if err == nil {

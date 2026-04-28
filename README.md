@@ -27,19 +27,19 @@ th cancel <id>
 th delete <id> --yes
 th show <id>
 th get <id>
-th list inbox|today|anytime|upcoming|someday
+th list inbox|today|anytime|upcoming|someday|projects|areas
+th search <query>
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version
 ```
 
-## Planned Commands
+## Planned Enhancements
 
 ```bash
-th list projects
-th list areas
-th search "milk"
+th trash empty --yes
+th move <id> --list today
 ```
 
 Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX and staged build plan.

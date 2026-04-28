@@ -74,6 +74,33 @@ func (c *AppleScriptClient) ListTodos(ctx context.Context, list string) ([]Todo,
 	return parseTodos(out)
 }
 
+func (c *AppleScriptClient) SearchTodos(ctx context.Context, query string) ([]Todo, error) {
+	out, err := c.runOutput(ctx, searchTodosScript, query)
+	if err != nil {
+		return nil, err
+	}
+
+	return parseTodos(out)
+}
+
+func (c *AppleScriptClient) ListProjects(ctx context.Context) ([]Project, error) {
+	out, err := c.runOutput(ctx, listProjectsScript)
+	if err != nil {
+		return nil, err
+	}
+
+	return parseProjects(out)
+}
+
+func (c *AppleScriptClient) ListAreas(ctx context.Context) ([]Area, error) {
+	out, err := c.runOutput(ctx, listAreasScript)
+	if err != nil {
+		return nil, err
+	}
+
+	return parseAreas(out)
+}
+
 func (c *AppleScriptClient) RenameTodo(ctx context.Context, id string, name string) error {
 	return c.run(ctx, renameTodoScript, id, name)
 }
@@ -220,6 +247,68 @@ on run argv
 end run
 `
 
+const searchTodosScript = todoEncoderScript + `
+on run argv
+  set queryText to item 1 of argv
+  set recordSeparator to ASCII character 30
+  set encodedToDos to {}
+
+  tell application "Things3"
+    repeat with selectedToDo in to dos
+      ignoring case
+        if (name of selectedToDo contains queryText) or (notes of selectedToDo contains queryText) or (tag names of selectedToDo contains queryText) then
+          set end of encodedToDos to my encodeToDo(selectedToDo)
+        end if
+      end ignoring
+    end repeat
+  end tell
+
+  set previousDelimiters to AppleScript's text item delimiters
+  set AppleScript's text item delimiters to recordSeparator
+  set encodedText to encodedToDos as text
+  set AppleScript's text item delimiters to previousDelimiters
+  return encodedText
+end run
+`
+
+const listProjectsScript = todoEncoderScript + `
+on run argv
+  set recordSeparator to ASCII character 30
+  set encodedProjects to {}
+
+  tell application "Things3"
+    repeat with selectedProject in projects
+      set end of encodedProjects to my encodeToDo(selectedProject)
+    end repeat
+  end tell
+
+  set previousDelimiters to AppleScript's text item delimiters
+  set AppleScript's text item delimiters to recordSeparator
+  set encodedText to encodedProjects as text
+  set AppleScript's text item delimiters to previousDelimiters
+  return encodedText
+end run
+`
+
+const listAreasScript = areaEncoderScript + `
+on run argv
+  set recordSeparator to ASCII character 30
+  set encodedAreas to {}
+
+  tell application "Things3"
+    repeat with selectedArea in areas
+      set end of encodedAreas to my encodeArea(selectedArea)
+    end repeat
+  end tell
+
+  set previousDelimiters to AppleScript's text item delimiters
+  set AppleScript's text item delimiters to recordSeparator
+  set encodedText to encodedAreas as text
+  set AppleScript's text item delimiters to previousDelimiters
+  return encodedText
+end run
+`
+
 const todoEncoderScript = `
 on encodeToDo(selectedToDo)
   set fieldSeparator to ASCII character 31
@@ -254,6 +343,17 @@ on pad2(numberValue)
   if length of textValue is 1 then return "0" & textValue
   return textValue
 end pad2
+`
+
+const areaEncoderScript = `
+on encodeArea(selectedArea)
+  set fieldSeparator to ASCII character 31
+  tell application "Things3"
+    return (id of selectedArea as text) & fieldSeparator & ¬
+      (name of selectedArea as text) & fieldSeparator & ¬
+      (tag names of selectedArea as text)
+  end tell
+end encodeArea
 `
 
 const renameTodoScript = `

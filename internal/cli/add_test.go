@@ -150,6 +150,10 @@ type fakeThingsClient struct {
 	getTodo  things.Todo
 	listName string
 	listTodo []things.Todo
+	query    string
+	search   []things.Todo
+	projects []things.Project
+	areas    []things.Area
 	action   string
 	id       string
 	text     string
@@ -179,6 +183,28 @@ func (f *fakeThingsClient) ListTodos(ctx context.Context, list string) ([]things
 		return nil, f.err
 	}
 	return f.listTodo, nil
+}
+
+func (f *fakeThingsClient) SearchTodos(ctx context.Context, query string) ([]things.Todo, error) {
+	f.query = query
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.search, nil
+}
+
+func (f *fakeThingsClient) ListProjects(ctx context.Context) ([]things.Project, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.projects, nil
+}
+
+func (f *fakeThingsClient) ListAreas(ctx context.Context) ([]things.Area, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.areas, nil
 }
 
 func (f *fakeThingsClient) RenameTodo(ctx context.Context, id string, name string) error {

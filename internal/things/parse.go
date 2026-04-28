@@ -30,6 +30,48 @@ func parseTodos(text string) ([]Todo, error) {
 	return todos, nil
 }
 
+func parseProjects(text string) ([]Project, error) {
+	todos, err := parseTodos(text)
+	if err != nil {
+		return nil, err
+	}
+
+	projects := make([]Project, 0, len(todos))
+	for _, todo := range todos {
+		projects = append(projects, Project{
+			ID:               todo.ID,
+			Name:             todo.Name,
+			Notes:            todo.Notes,
+			Status:           todo.Status,
+			TagNames:         todo.TagNames,
+			CreationDate:     todo.CreationDate,
+			ModificationDate: todo.ModificationDate,
+			DueDate:          todo.DueDate,
+		})
+	}
+
+	return projects, nil
+}
+
+func parseAreas(text string) ([]Area, error) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil, nil
+	}
+
+	records := strings.Split(text, todoRecordSeparator)
+	areas := make([]Area, 0, len(records))
+	for _, record := range records {
+		area, err := parseArea(record)
+		if err != nil {
+			return nil, err
+		}
+		areas = append(areas, area)
+	}
+
+	return areas, nil
+}
+
 func parseTodo(text string) (Todo, error) {
 	fields := strings.Split(text, todoFieldSeparator)
 	if len(fields) != 9 {
@@ -63,6 +105,19 @@ func parseTodo(text string) (Todo, error) {
 		ModificationDate: modificationDate,
 		DueDate:          dueDate,
 		ActivationDate:   activationDate,
+	}, nil
+}
+
+func parseArea(text string) (Area, error) {
+	fields := strings.Split(text, todoFieldSeparator)
+	if len(fields) != 3 {
+		return Area{}, fmt.Errorf("unexpected Things area output: got %d fields", len(fields))
+	}
+
+	return Area{
+		ID:       fields[0],
+		Name:     fields[1],
+		TagNames: parseTagNames(fields[2]),
 	}, nil
 }
 

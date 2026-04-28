@@ -9,9 +9,10 @@
 
 ## Next
 
-- Add `list projects`, `list areas`, and `search`.
 - Improve `doctor` with an opt-in Automation permission check.
 - Add JSON error output for `--json` mode.
+- Add `trash empty --yes`.
+- Add `move`.
 
 ## Later
 

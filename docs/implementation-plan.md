@@ -158,7 +158,8 @@ Status: complete.
 - Use a stable internal serializer for AppleScript results - complete for to-dos.
 - Add `--json` output for scripts - complete for `get` and to-do lists.
 - Add `list inbox`, `list anytime`, `list upcoming`, and `list someday` - complete.
-- Add `list projects` and `list areas`.
+- Add `list projects` and `list areas` - complete.
+- Add `search` - complete.
 
 ### 5. Reliability
 

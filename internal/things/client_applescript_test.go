@@ -183,6 +183,64 @@ func TestAppleScriptClientGetAndListParseOutput(t *testing.T) {
 	})
 }
 
+func TestAppleScriptClientProjectAreaAndSearchMethods(t *testing.T) {
+	t.Parallel()
+
+	encodedTodo := "todo-id-1" + todoFieldSeparator + "Buy milk" + todoFieldSeparator + "" + todoFieldSeparator + "open" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + ""
+	encodedArea := "area-id-1" + todoFieldSeparator + "Home" + todoFieldSeparator + "Personal"
+
+	t.Run("search", func(t *testing.T) {
+		t.Parallel()
+
+		runner := &recordingRunner{output: encodedTodo}
+		client := NewAppleScriptClient(runner)
+
+		todos, err := client.SearchTodos(context.Background(), "milk")
+		if err != nil {
+			t.Fatalf("SearchTodos returned error: %v", err)
+		}
+
+		if len(todos) != 1 || runner.args[0] != "milk" {
+			t.Fatalf("unexpected todos %#v args %#v", todos, runner.args)
+		}
+		if strings.Contains(runner.script, "milk") {
+			t.Fatal("search script contains query text")
+		}
+	})
+
+	t.Run("projects", func(t *testing.T) {
+		t.Parallel()
+
+		runner := &recordingRunner{output: encodedTodo}
+		client := NewAppleScriptClient(runner)
+
+		projects, err := client.ListProjects(context.Background())
+		if err != nil {
+			t.Fatalf("ListProjects returned error: %v", err)
+		}
+
+		if len(projects) != 1 || projects[0].ID != "todo-id-1" || len(runner.args) != 0 {
+			t.Fatalf("unexpected projects %#v args %#v", projects, runner.args)
+		}
+	})
+
+	t.Run("areas", func(t *testing.T) {
+		t.Parallel()
+
+		runner := &recordingRunner{output: encodedArea}
+		client := NewAppleScriptClient(runner)
+
+		areas, err := client.ListAreas(context.Background())
+		if err != nil {
+			t.Fatalf("ListAreas returned error: %v", err)
+		}
+
+		if len(areas) != 1 || areas[0].ID != "area-id-1" || len(runner.args) != 0 {
+			t.Fatalf("unexpected areas %#v args %#v", areas, runner.args)
+		}
+	})
+}
+
 type recordingRunner struct {
 	script string
 	args   []string
