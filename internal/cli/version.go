@@ -2,8 +2,8 @@ package cli
 
 import (
 	"github.com/spf13/cobra"
-	"github.com/totocaster/things-go/internal/app"
-	"github.com/totocaster/things-go/internal/output"
+	"github.com/totocaster/things-cli-go/internal/app"
+	"github.com/totocaster/things-cli-go/internal/output"
 )
 
 type versionResponse struct {

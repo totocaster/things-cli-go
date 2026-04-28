@@ -6,8 +6,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/totocaster/things-go/internal/paths"
-	"github.com/totocaster/things-go/internal/things"
+	"github.com/totocaster/things-cli-go/internal/paths"
+	"github.com/totocaster/things-cli-go/internal/things"
 )
 
 // Runtime carries the process dependencies a command needs to execute.

@@ -1,8 +1,8 @@
 # th
 
-[![CI](https://img.shields.io/github/actions/workflow/status/totocaster/things-go/ci.yml?branch=main&label=CI)](https://github.com/totocaster/things-go/actions/workflows/ci.yml)
-[![Go Version](https://img.shields.io/github/go-mod/go-version/totocaster/things-go)](https://go.dev/)
-[![License](https://img.shields.io/github/license/totocaster/things-go)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/totocaster/things-cli-go/ci.yml?branch=main&label=CI)](https://github.com/totocaster/things-cli-go/actions/workflows/ci.yml)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/totocaster/things-cli-go)](https://go.dev/)
+[![License](https://img.shields.io/github/license/totocaster/things-cli-go)](LICENSE)
 
 `th` is a short macOS CLI for managing Things 3 tasks from the terminal.
 

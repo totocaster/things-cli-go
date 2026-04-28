@@ -1,4 +1,4 @@
-module github.com/totocaster/things-go
+module github.com/totocaster/things-cli-go
 
 go 1.26.0
 

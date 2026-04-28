@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/totocaster/things-go/internal/things"
+	"github.com/totocaster/things-cli-go/internal/things"
 )
 
 func TestAddText(t *testing.T) {

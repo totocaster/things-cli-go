@@ -58,7 +58,7 @@ homebrew_casks:
       name: github-actions[bot]
       email: 41898282+github-actions[bot]@users.noreply.github.com
     commit_msg_template: "chore: update th cask to {{ .Tag }}"
-    homepage: https://github.com/totocaster/things-go
+    homepage: https://github.com/totocaster/things-cli-go
     description: Manage Things 3 tasks from the terminal
     license: MIT
     caveats: |

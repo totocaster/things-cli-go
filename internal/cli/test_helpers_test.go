@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/totocaster/things-go/internal/app"
+	"github.com/totocaster/things-cli-go/internal/app"
 )
 
 type testRuntime struct {

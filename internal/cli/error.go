@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/totocaster/things-go/internal/output"
+	"github.com/totocaster/things-cli-go/internal/output"
 )
 
 // ExitCoder is implemented by errors that want to control the process exit code.

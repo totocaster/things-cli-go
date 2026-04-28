@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/totocaster/things-go/internal/app"
-	"github.com/totocaster/things-go/internal/output"
-	"github.com/totocaster/things-go/internal/things"
+	"github.com/totocaster/things-cli-go/internal/app"
+	"github.com/totocaster/things-cli-go/internal/output"
+	"github.com/totocaster/things-cli-go/internal/things"
 )
 
 func newGetCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {

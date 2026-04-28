@@ -34,3 +34,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.
+- Aligned module and release URLs with `totocaster/things-cli-go`.

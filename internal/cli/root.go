@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/spf13/cobra"
-	"github.com/totocaster/things-go/internal/app"
+	"github.com/totocaster/things-cli-go/internal/app"
 )
 
 type rootOptions struct {

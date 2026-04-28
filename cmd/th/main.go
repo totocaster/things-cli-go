@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/totocaster/things-go/internal/app"
-	"github.com/totocaster/things-go/internal/cli"
+	"github.com/totocaster/things-cli-go/internal/app"
+	"github.com/totocaster/things-cli-go/internal/cli"
 )
 
 var (

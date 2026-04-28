@@ -4,7 +4,7 @@ This project includes GitHub Actions plus GoReleaser for tagged releases.
 
 ## Required Secrets
 
-- `GITHUB_TOKEN` is provided by GitHub Actions and publishes release artifacts to `totocaster/things-go`.
+- `GITHUB_TOKEN` is provided by GitHub Actions and publishes release artifacts to `totocaster/things-cli-go`.
 - `HOMEBREW_TAP_TOKEN` must be a separate token with contents write access to `totocaster/homebrew-tap`.
 
 ## Before First Release
