@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite" // Register the SQLite database driver.
 )
 
 const (
@@ -67,7 +67,7 @@ func DefaultSQLiteDatabasePath() (string, error) {
 	}
 
 	if bestPath == "" {
-		return "", errors.New("Things database not found; open Things 3 once and try again")
+		return "", errors.New("things database not found; open Things 3 once and try again")
 	}
 	return bestPath, nil
 }
@@ -84,7 +84,7 @@ WHERE t.type = 0 AND t.uuid = ?`, id)
 		return err
 	})
 	if errors.Is(err, sql.ErrNoRows) {
-		return Todo{}, fmt.Errorf("Things to-do %q not found", id)
+		return Todo{}, fmt.Errorf("things to-do %q not found", id)
 	}
 	if err != nil {
 		return Todo{}, err
@@ -173,18 +173,20 @@ ORDER BY a."index", a.uuid`)
 		if err != nil {
 			return err
 		}
-		defer rows.Close()
 
 		for rows.Next() {
 			var area Area
 			var tagText string
 			if err := rows.Scan(&area.ID, &area.Name, &tagText); err != nil {
-				return err
+				return closeRowsWithError(rows, err)
 			}
 			area.TagNames = parseTagNames(tagText)
 			areas = append(areas, area)
 		}
-		return rows.Err()
+		if err := rows.Err(); err != nil {
+			return closeRowsWithError(rows, err)
+		}
+		return rows.Close()
 	})
 	if err != nil {
 		return nil, err
@@ -203,16 +205,18 @@ ORDER BY ` + orderBy
 		if err != nil {
 			return err
 		}
-		defer rows.Close()
 
 		for rows.Next() {
 			todo, err := scanSQLiteTodo(rows)
 			if err != nil {
-				return err
+				return closeRowsWithError(rows, err)
 			}
 			todos = append(todos, todo)
 		}
-		return rows.Err()
+		if err := rows.Err(); err != nil {
+			return closeRowsWithError(rows, err)
+		}
+		return rows.Close()
 	})
 	if err != nil {
 		return nil, err
@@ -220,7 +224,7 @@ ORDER BY ` + orderBy
 	return todos, nil
 }
 
-func (c *SQLiteClient) withConn(ctx context.Context, fn func(*sql.Conn) error) error {
+func (c *SQLiteClient) withConn(ctx context.Context, fn func(*sql.Conn) error) (err error) {
 	if c.databasePath == nil {
 		return errors.New("missing Things database path resolver")
 	}
@@ -235,19 +239,27 @@ func (c *SQLiteClient) withConn(ctx context.Context, fn func(*sql.Conn) error) e
 		return fmt.Errorf("open Things database: %w", err)
 	}
 	db.SetMaxOpenConns(1)
-	defer db.Close()
+	defer func() {
+		err = errors.Join(err, db.Close())
+	}()
 
 	conn, err := db.Conn(ctx)
 	if err != nil {
 		return fmt.Errorf("open Things database read-only: %w", err)
 	}
-	defer conn.Close()
+	defer func() {
+		err = errors.Join(err, conn.Close())
+	}()
 
 	if _, err := conn.ExecContext(ctx, `PRAGMA query_only = ON`); err != nil {
 		return fmt.Errorf("enable read-only Things database connection: %w", err)
 	}
 
 	return fn(conn)
+}
+
+func closeRowsWithError(rows *sql.Rows, err error) error {
+	return errors.Join(err, rows.Close())
 }
 
 type sqliteScanner interface {
