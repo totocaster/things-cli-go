@@ -38,7 +38,7 @@ func newAddCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 			}
 
 			if runtime.Things == nil {
-				return errors.New("Things client is not configured")
+				return errors.New("things client is not configured")
 			}
 
 			todo, err := runtime.Things.AddTodo(cmd.Context(), input)

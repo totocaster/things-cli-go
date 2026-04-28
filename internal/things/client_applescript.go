@@ -42,7 +42,7 @@ func (c *AppleScriptClient) AddTodo(ctx context.Context, input AddTodoInput) (To
 
 	id = strings.TrimSpace(id)
 	if id == "" {
-		return Todo{}, errors.New("Things did not return a to-do ID")
+		return Todo{}, errors.New("things did not return a to-do ID")
 	}
 
 	return Todo{
@@ -56,6 +56,7 @@ func (c *AppleScriptClient) AddTodo(ctx context.Context, input AddTodoInput) (To
 	}, nil
 }
 
+// GetTodo returns one Things to-do by ID.
 func (c *AppleScriptClient) GetTodo(ctx context.Context, id string) (Todo, error) {
 	out, err := c.runOutput(ctx, getTodoScript, id)
 	if err != nil {
@@ -65,6 +66,7 @@ func (c *AppleScriptClient) GetTodo(ctx context.Context, id string) (Todo, error
 	return parseTodo(out)
 }
 
+// ListTodos returns to-dos from a built-in Things list.
 func (c *AppleScriptClient) ListTodos(ctx context.Context, list string) ([]Todo, error) {
 	out, err := c.runOutput(ctx, listTodosScript, list)
 	if err != nil {
@@ -74,6 +76,7 @@ func (c *AppleScriptClient) ListTodos(ctx context.Context, list string) ([]Todo,
 	return parseTodos(out)
 }
 
+// SearchTodos returns to-dos matching a query in Things.
 func (c *AppleScriptClient) SearchTodos(ctx context.Context, query string) ([]Todo, error) {
 	out, err := c.runOutput(ctx, searchTodosScript, query)
 	if err != nil {
@@ -83,6 +86,7 @@ func (c *AppleScriptClient) SearchTodos(ctx context.Context, query string) ([]To
 	return parseTodos(out)
 }
 
+// ListProjects returns Things projects.
 func (c *AppleScriptClient) ListProjects(ctx context.Context) ([]Project, error) {
 	out, err := c.runOutput(ctx, listProjectsScript)
 	if err != nil {
@@ -92,6 +96,7 @@ func (c *AppleScriptClient) ListProjects(ctx context.Context) ([]Project, error)
 	return parseProjects(out)
 }
 
+// ListAreas returns Things areas.
 func (c *AppleScriptClient) ListAreas(ctx context.Context) ([]Area, error) {
 	out, err := c.runOutput(ctx, listAreasScript)
 	if err != nil {
@@ -101,50 +106,62 @@ func (c *AppleScriptClient) ListAreas(ctx context.Context) ([]Area, error) {
 	return parseAreas(out)
 }
 
+// RenameTodo replaces the title of a Things to-do.
 func (c *AppleScriptClient) RenameTodo(ctx context.Context, id string, name string) error {
 	return c.run(ctx, renameTodoScript, id, name)
 }
 
+// SetNotes replaces the notes on a Things to-do.
 func (c *AppleScriptClient) SetNotes(ctx context.Context, id string, notes string) error {
 	return c.run(ctx, setNotesScript, id, notes)
 }
 
+// CompleteTodo marks a Things to-do as completed.
 func (c *AppleScriptClient) CompleteTodo(ctx context.Context, id string) error {
 	return c.run(ctx, completeTodoScript, id)
 }
 
+// CancelTodo marks a Things to-do as canceled.
 func (c *AppleScriptClient) CancelTodo(ctx context.Context, id string) error {
 	return c.run(ctx, cancelTodoScript, id)
 }
 
+// ScheduleTodo schedules a Things to-do for a date.
 func (c *AppleScriptClient) ScheduleTodo(ctx context.Context, id string, date time.Time) error {
 	return c.run(ctx, scheduleTodoScript, append([]string{id}, dateArgs(&date)...)...)
 }
 
+// ClearSchedule removes the scheduled date from a Things to-do.
 func (c *AppleScriptClient) ClearSchedule(ctx context.Context, id string) error {
 	return c.run(ctx, clearScheduleScript, id)
 }
 
+// SetDeadline sets the deadline on a Things to-do.
 func (c *AppleScriptClient) SetDeadline(ctx context.Context, id string, date time.Time) error {
 	return c.run(ctx, setDeadlineScript, append([]string{id}, dateArgs(&date)...)...)
 }
 
+// ClearDeadline removes the deadline from a Things to-do.
 func (c *AppleScriptClient) ClearDeadline(ctx context.Context, id string) error {
 	return c.run(ctx, clearDeadlineScript, id)
 }
 
+// MoveTodo moves a Things to-do to another list, project, or area.
 func (c *AppleScriptClient) MoveTodo(ctx context.Context, id string, input MoveTodoInput) error {
 	return c.run(ctx, moveTodoScript, id, input.List, input.ProjectID, input.AreaID)
 }
 
+// DeleteTodo moves a Things to-do to Trash.
 func (c *AppleScriptClient) DeleteTodo(ctx context.Context, id string) error {
 	return c.run(ctx, deleteTodoScript, id)
 }
 
+// EmptyTrash permanently empties Things Trash.
 func (c *AppleScriptClient) EmptyTrash(ctx context.Context) error {
 	return c.run(ctx, emptyTrashScript)
 }
 
+// ShowTodo reveals a Things to-do in the app.
 func (c *AppleScriptClient) ShowTodo(ctx context.Context, id string) error {
 	return c.run(ctx, showTodoScript, id)
 }

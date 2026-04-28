@@ -383,7 +383,7 @@ func isClearDateArg(value string) bool {
 
 func requireThingsClient(runtime app.Runtime) (things.Client, error) {
 	if runtime.Things == nil {
-		return nil, errors.New("Things client is not configured")
+		return nil, errors.New("things client is not configured")
 	}
 	return runtime.Things, nil
 }
