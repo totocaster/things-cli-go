@@ -6,35 +6,55 @@
 
 `th` is a short macOS CLI for managing Things 3 tasks from the terminal.
 
-The repository is scaffolded from [`totocaster/cli-app-go-template`](https://github.com/totocaster/cli-app-go-template) and customized for Things 3:
+The repository is scaffolded from [`totocaster/cli-app-go-template`](https://github.com/totocaster/cli-app-go-template) and customized for Things 3. `th` uses Things' AppleScript automation interface through `osascript`; it does not write directly to Things' database.
 
-- Cobra command layout under `cmd/` and `internal/`
-- Human-readable output by default, with `--json` for scripts
-- XDG-style config path handling
-- Tests, linting, CI, and GoReleaser wiring
-- Initial `internal/things` domain model and AppleScript runner
+## Requirements
 
-## Current Command Set
+- macOS with Things 3 available to AppleScript as `Things3`.
+- `osascript` on `PATH`.
+- Go for local development.
+
+Run `th doctor` to check local paths. Run `th doctor --check-automation` when you want an explicit read-only macOS Automation permission check.
+
+## Build
+
+```bash
+make build
+./bin/th --help
+```
+
+To install the built binary into `~/.local/bin`:
+
+```bash
+make install
+```
+
+## Commands
 
 ```text
-th add <title>
+th add <title> [--notes <text>] [--tag <name>] [--today|--when YYYY-MM-DD] [--deadline YYYY-MM-DD]
+th add <title> [--list inbox|today|anytime|upcoming|someday | --project <id> | --area <id>]
+
+th get <id>
+th list inbox|today|anytime|upcoming|someday|projects|areas
+th search <query>
+
 th rename <id> <title>
 th notes <id> --set <text>
-th schedule <id> <date>
+th schedule <id> YYYY-MM-DD
 th schedule <id> none
-th deadline <id> <date>
+th deadline <id> YYYY-MM-DD
 th deadline <id> none
-th move <id> --list today
+th move <id> --list inbox|today|anytime|someday
 th move <id> --project <project-id>
 th move <id> --area <area-id>
 th complete <id>
 th cancel <id>
+th show <id>
+
 th delete <id> --yes
 th trash empty --yes
-th show <id>
-th get <id>
-th list inbox|today|anytime|upcoming|someday|projects|areas
-th search <query>
+
 th doctor
 th doctor --check-automation
 th config path|template|init
@@ -42,16 +62,25 @@ th completion bash|zsh|fish|powershell
 th version
 ```
 
-Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX and staged build plan.
+Text output is the default. Add the global `--json` flag for structured output:
 
-## Development Commands
+```bash
+th list today --json
+th delete <id> --yes --json
+```
+
+Destructive commands require `--yes`. `th delete` moves a to-do to Things Trash. `th trash empty --yes` permanently empties the entire Things Trash.
+
+## Development
 
 ```bash
 make check
 make test-race
 ```
 
-## Project Structure
+`make check` runs formatting, module tidying, unit tests, build, and non-mutating CLI smoke checks. Run `make lint` too when `golangci-lint` is installed.
+
+## Repository
 
 ```text
 cmd/th/             binary entrypoint
@@ -61,13 +90,11 @@ internal/config/    config path and template helpers
 internal/output/    JSON/text helpers
 internal/paths/     XDG-aware path resolution
 internal/things/    Things 3 domain model and AppleScript boundary
-docs/               design notes, status, roadmap, and implementation plan
+docs/               architecture, guidelines, and roadmap
 .github/workflows/  CI and release automation
 ```
 
-## Automation Strategy
-
-Writes go through Things 3 AppleScript via `osascript`, so the Things UI, cache, sync metadata, and internal state stay consistent. Direct SQLite writes are out of scope. A read-only SQLite adapter may be added later for fast exports.
+See [docs/architecture.md](docs/architecture.md), [docs/guidelines.md](docs/guidelines.md), and [docs/roadmap.md](docs/roadmap.md) for contributor-facing design notes.
 
 ## License
 

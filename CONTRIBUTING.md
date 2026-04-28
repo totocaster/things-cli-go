@@ -3,10 +3,8 @@
 ## Development
 
 ```bash
-go mod tidy
-make fmt
-make test
-make build
+make check
+make test-race
 ```
 
 Run `make lint` too when `golangci-lint` is installed.
@@ -21,7 +19,7 @@ Run `make lint` too when `golangci-lint` is installed.
 
 ## Things Automation Contract
 
-- Use AppleScript through `osascript` for mutations.
+- Use AppleScript through `osascript` for Things operations.
 - Pass user input as AppleScript `argv`.
 - Never concatenate unsanitized task data into AppleScript source.
 - Do not write to Things' SQLite database.
@@ -31,6 +29,14 @@ Run `make lint` too when `golangci-lint` is installed.
 - Keep normal unit tests deterministic and non-interactive.
 - Do not require Things 3 or Automation permission in the default suite.
 - Use fake runners for AppleScript client tests.
+- Keep `make smoke` non-mutating.
+- Make live Things checks opt-in and document any destructive behavior.
+
+## Docs
+
+- Keep `README.md` aligned with the generated CLI help and implemented commands.
+- Keep `docs/architecture.md`, `docs/guidelines.md`, and `docs/roadmap.md` short and current.
+- Update `CHANGELOG.md` for notable user-facing changes.
 
 ## Commits
 

@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
 - Scaffolded `th` from the Go CLI template.
-- Added Things 3 CLI planning docs and command contract.
 - Added `internal/things` model, client interface, AppleScript runner, and AppleScript client.
 - Added `th add` with notes, tags, scheduling, deadlines, and target placement flags.
 - Added write commands for rename, notes, complete, cancel, schedule, deadline, delete, and show.
@@ -18,5 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `move` and `trash empty --yes`.
 - Added opt-in `doctor --check-automation`.
 - Added `schedule <id> none` and `deadline <id> none`.
+- Added non-mutating `make smoke` checks and aggregate `make check`.
+
+### Fixed
+
+- Fixed deadline clearing so `deadline <id> none` deletes the Things due date.
+
+### Changed
+
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.

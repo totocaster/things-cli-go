@@ -15,7 +15,7 @@ This file is the behavior contract for `th`.
 
 ## Things Automation
 
-- Use AppleScript through `osascript` for write operations.
+- Use AppleScript through `osascript` for Things operations.
 - Pass all user input through AppleScript `argv`; do not concatenate task titles, notes, tags, IDs, or dates into script bodies.
 - Treat direct SQLite access as read-only and optional.
 - Do not rely on hidden or private AppleScript dictionary members for stable behavior.
@@ -39,17 +39,18 @@ This file is the behavior contract for `th`.
 ## Repository Hygiene
 
 - `README.md` explains the current public contract.
-- `docs/status.md` tracks what is true right now.
+- `docs/architecture.md` explains how the code is organized.
+- `docs/guidelines.md` explains repository rules and CLI behavior expectations.
 - `docs/roadmap.md` tracks upcoming work.
-- `docs/implementation-plan.md` tracks product and CLI design.
 - `CHANGELOG.md` tracks notable changes.
 - `AGENTS.md` tells coding agents how to behave inside the repo.
-- Commits use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) headers plus a short explanatory body.
+- Commits use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) headers.
 
 ## Quality Bar
 
 - Add tests for user-visible behavior.
-- Run `make fmt test build` before merge.
+- Run `make check` before merge.
+- Run `make test-race` for changes touching shared behavior, command plumbing, parsing, or AppleScript client code.
 - Keep lint passing in CI.
 - Pin tool versions when the latest release can change behavior unexpectedly.
 - Keep release paths current when binary names or entrypoints change.

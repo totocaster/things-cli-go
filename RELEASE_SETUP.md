@@ -5,20 +5,28 @@ This project includes GitHub Actions plus GoReleaser for tagged releases.
 ## Before First Release
 
 1. Confirm the repository URL and badge URLs are final.
-2. Confirm the command contract in `docs/implementation-plan.md`.
-3. Decide whether to add downstream packaging such as Homebrew.
-4. Run the local release checks.
+2. Confirm the command contract in `README.md`.
+3. Review `CHANGELOG.md` and `docs/roadmap.md`.
+4. Decide whether to add downstream packaging such as Homebrew.
+5. Run the local release checks.
 
 ## Cut a Release
 
 ```bash
 git status
-make fmt test build
+make check
+make test-race
 git tag -a v0.1.0 -m "Initial release"
 git push origin v0.1.0
 ```
 
 The release workflow at `.github/workflows/release.yml` publishes artifacts automatically.
+
+For a local GoReleaser dry run, install GoReleaser and run:
+
+```bash
+make release-snapshot
+```
 
 ## Platform
 
