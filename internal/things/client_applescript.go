@@ -57,7 +57,21 @@ func (c *AppleScriptClient) AddTodo(ctx context.Context, input AddTodoInput) (To
 }
 
 func (c *AppleScriptClient) GetTodo(ctx context.Context, id string) (Todo, error) {
-	return Todo{}, fmt.Errorf("get todo %q: not implemented", id)
+	out, err := c.runOutput(ctx, getTodoScript, id)
+	if err != nil {
+		return Todo{}, err
+	}
+
+	return parseTodo(out)
+}
+
+func (c *AppleScriptClient) ListTodos(ctx context.Context, list string) ([]Todo, error) {
+	out, err := c.runOutput(ctx, listTodosScript, list)
+	if err != nil {
+		return nil, err
+	}
+
+	return parseTodos(out)
 }
 
 func (c *AppleScriptClient) RenameTodo(ctx context.Context, id string, name string) error {
@@ -93,12 +107,16 @@ func (c *AppleScriptClient) ShowTodo(ctx context.Context, id string) error {
 }
 
 func (c *AppleScriptClient) run(ctx context.Context, script string, args ...string) error {
+	_, err := c.runOutput(ctx, script, args...)
+	return err
+}
+
+func (c *AppleScriptClient) runOutput(ctx context.Context, script string, args ...string) (string, error) {
 	if c.runner == nil {
-		return errors.New("missing AppleScript runner")
+		return "", errors.New("missing AppleScript runner")
 	}
 
-	_, err := c.runner.RunAppleScript(ctx, script, args...)
-	return err
+	return c.runner.RunAppleScript(ctx, script, args...)
 }
 
 func dateArgs(date *time.Time) []string {
@@ -170,6 +188,72 @@ on run argv
     return id of newToDo
   end tell
 end run
+`
+
+const getTodoScript = todoEncoderScript + `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    set selectedToDo to to do id taskID
+  end tell
+  return encodeToDo(selectedToDo)
+end run
+`
+
+const listTodosScript = todoEncoderScript + `
+on run argv
+  set listName to item 1 of argv
+  set recordSeparator to ASCII character 30
+  set encodedToDos to {}
+
+  tell application "Things3"
+    repeat with selectedToDo in to dos of list listName
+      set end of encodedToDos to my encodeToDo(selectedToDo)
+    end repeat
+  end tell
+
+  set previousDelimiters to AppleScript's text item delimiters
+  set AppleScript's text item delimiters to recordSeparator
+  set encodedText to encodedToDos as text
+  set AppleScript's text item delimiters to previousDelimiters
+  return encodedText
+end run
+`
+
+const todoEncoderScript = `
+on encodeToDo(selectedToDo)
+  set fieldSeparator to ASCII character 31
+  tell application "Things3"
+    set tagText to tag names of selectedToDo
+    set noteText to notes of selectedToDo
+    set dueText to my encodeDate(due date of selectedToDo)
+    set activationText to my encodeDate(activation date of selectedToDo)
+    set creationText to my encodeDate(creation date of selectedToDo)
+    set modificationText to my encodeDate(modification date of selectedToDo)
+    return (id of selectedToDo as text) & fieldSeparator & ¬
+      (name of selectedToDo as text) & fieldSeparator & ¬
+      noteText & fieldSeparator & ¬
+      (status of selectedToDo as text) & fieldSeparator & ¬
+      tagText & fieldSeparator & ¬
+      creationText & fieldSeparator & ¬
+      modificationText & fieldSeparator & ¬
+      dueText & fieldSeparator & ¬
+      activationText
+  end tell
+end encodeToDo
+
+on encodeDate(dateValue)
+  if dateValue is missing value then return ""
+  return (year of dateValue as integer as text) & "-" & ¬
+    my pad2(month of dateValue as integer) & "-" & ¬
+    my pad2(day of dateValue as integer)
+end encodeDate
+
+on pad2(numberValue)
+  set textValue to numberValue as integer as text
+  if length of textValue is 1 then return "0" & textValue
+  return textValue
+end pad2
 `
 
 const renameTodoScript = `

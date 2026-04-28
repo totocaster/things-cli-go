@@ -12,5 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `internal/things` model, client interface, AppleScript runner, and AppleScript client.
 - Added `th add` with notes, tags, scheduling, deadlines, and target placement flags.
 - Added write commands for rename, notes, complete, cancel, schedule, deadline, delete, and show.
+- Added `get` and built-in `list` read commands backed by AppleScript output parsing.
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.

@@ -145,6 +145,44 @@ func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
 	}
 }
 
+func TestAppleScriptClientGetAndListParseOutput(t *testing.T) {
+	t.Parallel()
+
+	encoded := "todo-id-1" + todoFieldSeparator + "Buy milk" + todoFieldSeparator + "" + todoFieldSeparator + "open" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + "" + todoFieldSeparator + ""
+
+	t.Run("get", func(t *testing.T) {
+		t.Parallel()
+
+		runner := &recordingRunner{output: encoded}
+		client := NewAppleScriptClient(runner)
+
+		todo, err := client.GetTodo(context.Background(), "todo-id-1")
+		if err != nil {
+			t.Fatalf("GetTodo returned error: %v", err)
+		}
+
+		if todo.ID != "todo-id-1" || runner.args[0] != "todo-id-1" {
+			t.Fatalf("unexpected todo %#v args %#v", todo, runner.args)
+		}
+	})
+
+	t.Run("list", func(t *testing.T) {
+		t.Parallel()
+
+		runner := &recordingRunner{output: encoded + todoRecordSeparator + encoded}
+		client := NewAppleScriptClient(runner)
+
+		todos, err := client.ListTodos(context.Background(), "Today")
+		if err != nil {
+			t.Fatalf("ListTodos returned error: %v", err)
+		}
+
+		if len(todos) != 2 || runner.args[0] != "Today" {
+			t.Fatalf("unexpected todos %#v args %#v", todos, runner.args)
+		}
+	})
+}
+
 type recordingRunner struct {
 	script string
 	args   []string

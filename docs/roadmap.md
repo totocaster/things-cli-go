@@ -9,13 +9,12 @@
 
 ## Next
 
-- Add `get` and `list today` using AppleScript.
-- Add stable text and JSON rendering for read commands.
+- Add `list projects`, `list areas`, and `search`.
 - Improve `doctor` with an opt-in Automation permission check.
+- Add JSON error output for `--json` mode.
 
 ## Later
 
-- Add `get`, `list`, and `search`.
 - Add optional read-only SQLite adapter for fast exports.
 - Add fuzzy matching only behind explicit user intent.
 - Add checklist support after AppleScript coverage is confirmed.

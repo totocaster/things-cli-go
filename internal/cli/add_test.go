@@ -3,7 +3,6 @@ package cli
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -147,6 +146,10 @@ type fakeThingsClient struct {
 	addInput things.AddTodoInput
 	addTodo  things.Todo
 	addErr   error
+	getID    string
+	getTodo  things.Todo
+	listName string
+	listTodo []things.Todo
 	action   string
 	id       string
 	text     string
@@ -163,7 +166,19 @@ func (f *fakeThingsClient) AddTodo(ctx context.Context, input things.AddTodoInpu
 }
 
 func (f *fakeThingsClient) GetTodo(ctx context.Context, id string) (things.Todo, error) {
-	return things.Todo{}, errors.New("not implemented")
+	f.getID = id
+	if f.err != nil {
+		return things.Todo{}, f.err
+	}
+	return f.getTodo, nil
+}
+
+func (f *fakeThingsClient) ListTodos(ctx context.Context, list string) ([]things.Todo, error) {
+	f.listName = list
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.listTodo, nil
 }
 
 func (f *fakeThingsClient) RenameTodo(ctx context.Context, id string, name string) error {

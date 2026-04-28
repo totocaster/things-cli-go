@@ -9,6 +9,7 @@ import (
 type Client interface {
 	AddTodo(ctx context.Context, input AddTodoInput) (Todo, error)
 	GetTodo(ctx context.Context, id string) (Todo, error)
+	ListTodos(ctx context.Context, list string) ([]Todo, error)
 	RenameTodo(ctx context.Context, id string, name string) error
 	SetNotes(ctx context.Context, id string, notes string) error
 	CompleteTodo(ctx context.Context, id string) error

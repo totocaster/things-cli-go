@@ -26,20 +26,20 @@ th complete <id>
 th cancel <id>
 th delete <id> --yes
 th show <id>
+th get <id>
+th list inbox|today|anytime|upcoming|someday
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version
 ```
 
-## Planned Read Commands
+## Planned Commands
 
 ```bash
-th add "Buy milk" --today
-th add "Buy milk" --when 2026-04-29 --deadline 2026-05-01
-th add "Buy milk" --notes "2%" --tag Errand --tag Home
-th list today
-th get <id>
+th list projects
+th list areas
+th search "milk"
 ```
 
 Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX and staged build plan.

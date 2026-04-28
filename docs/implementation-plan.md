@@ -154,10 +154,11 @@ Status: complete.
 
 ### 4. Read Commands
 
-- Add AppleScript-backed `get` and `list today`.
-- Use a stable internal serializer for AppleScript results.
-- Add `--json` output for scripts.
-- Add `list inbox`, `list anytime`, `list projects`, and `list areas`.
+- Add AppleScript-backed `get` and `list today` - complete.
+- Use a stable internal serializer for AppleScript results - complete for to-dos.
+- Add `--json` output for scripts - complete for `get` and to-do lists.
+- Add `list inbox`, `list anytime`, `list upcoming`, and `list someday` - complete.
+- Add `list projects` and `list areas`.
 
 ### 5. Reliability
 
