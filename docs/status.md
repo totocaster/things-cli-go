@@ -35,6 +35,7 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
   - `get`
   - `list inbox|today|anytime|upcoming|someday|projects|areas`
   - `search`
+- JSON mode emits structured errors to stderr with an exit code field.
 - macOS-only GoReleaser targets.
 - Unit tests for command behavior and path helpers.
 - Repo docs:
@@ -83,11 +84,12 @@ make build
 ./bin/th get --help
 ./bin/th list --help
 ./bin/th search --help
+./bin/th delete bogus
+./bin/th delete bogus --json
 ```
 
 ## Known Follow-Up Work
 
-- Add JSON error output for `--json` mode.
 - Add interactive confirmation for destructive commands.
 - Add `trash empty --yes`.
 - Add `move`.

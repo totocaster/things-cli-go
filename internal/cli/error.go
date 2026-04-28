@@ -1,5 +1,12 @@
 package cli
 
+import (
+	"fmt"
+	"io"
+
+	"github.com/totocaster/things-go/internal/output"
+)
+
 // ExitCoder is implemented by errors that want to control the process exit code.
 type ExitCoder interface {
 	error
@@ -31,4 +38,34 @@ func (e *exitError) ExitCode() int {
 
 func newExitError(code int, err error) error {
 	return &exitError{err: err, code: code}
+}
+
+type errorResponse struct {
+	Error errorBody `json:"error"`
+}
+
+type errorBody struct {
+	Message  string `json:"message"`
+	ExitCode int    `json:"exit_code"`
+}
+
+func exitCodeFor(err error) int {
+	if cliErr, ok := err.(interface{ ExitCode() int }); ok {
+		return cliErr.ExitCode()
+	}
+	return 1
+}
+
+func reportError(w io.Writer, err error, code int, asJSON bool) error {
+	if asJSON {
+		return output.JSON(w, errorResponse{
+			Error: errorBody{
+				Message:  err.Error(),
+				ExitCode: code,
+			},
+		})
+	}
+
+	_, writeErr := fmt.Fprintf(w, "Error: %v\n", err)
+	return writeErr
 }

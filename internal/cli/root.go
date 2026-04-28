@@ -15,7 +15,21 @@ type rootOptions struct {
 func Execute(ctx context.Context, runtime app.Runtime) error {
 	cmd := newRootCmd(runtime)
 	cmd.SetContext(ctx)
-	return cmd.ExecuteContext(ctx)
+	return executeCommand(ctx, runtime, cmd)
+}
+
+func executeCommand(ctx context.Context, runtime app.Runtime, cmd *cobra.Command) error {
+	err := cmd.ExecuteContext(ctx)
+	if err == nil {
+		return nil
+	}
+
+	code := exitCodeFor(err)
+	if reportErr := reportError(runtime.Stderr, err, code, jsonRequested(cmd)); reportErr != nil {
+		return newExitError(code, reportErr)
+	}
+
+	return newExitError(code, err)
 }
 
 func newRootCmd(runtime app.Runtime) *cobra.Command {
@@ -56,4 +70,12 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 	)
 
 	return cmd
+}
+
+func jsonRequested(cmd *cobra.Command) bool {
+	flag := cmd.Root().PersistentFlags().Lookup("json")
+	if flag == nil {
+		return false
+	}
+	return flag.Value.String() == "true"
 }
