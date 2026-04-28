@@ -78,16 +78,7 @@ func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 				return err
 			}
 
-			if root.json {
-				return output.JSON(runtime.Stdout, todos)
-			}
-
-			for _, todo := range todos {
-				if err := writeTodoLine(runtime, todo); err != nil {
-					return err
-				}
-			}
-			return nil
+			return writeTodos(runtime, root, todos)
 		},
 	}
 }
@@ -168,6 +159,9 @@ func newSearchCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 
 func writeTodos(runtime app.Runtime, root *rootOptions, todos []things.Todo) error {
 	if root.json {
+		if todos == nil {
+			todos = []things.Todo{}
+		}
 		return output.JSON(runtime.Stdout, todos)
 	}
 
@@ -181,6 +175,9 @@ func writeTodos(runtime app.Runtime, root *rootOptions, todos []things.Todo) err
 
 func writeProjects(runtime app.Runtime, root *rootOptions, projects []things.Project) error {
 	if root.json {
+		if projects == nil {
+			projects = []things.Project{}
+		}
 		return output.JSON(runtime.Stdout, projects)
 	}
 
@@ -194,6 +191,9 @@ func writeProjects(runtime app.Runtime, root *rootOptions, projects []things.Pro
 
 func writeAreas(runtime app.Runtime, root *rootOptions, areas []things.Area) error {
 	if root.json {
+		if areas == nil {
+			areas = []things.Area{}
+		}
 		return output.JSON(runtime.Stdout, areas)
 	}
 

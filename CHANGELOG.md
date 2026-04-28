@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed deadline clearing so `deadline <id> none` deletes the Things due date.
+- Fixed empty JSON read results so list-style commands return `[]` instead of `null`.
 
 ### Changed
 

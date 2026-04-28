@@ -172,6 +172,24 @@ func TestListJSON(t *testing.T) {
 	}
 }
 
+func TestListEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "today", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
 func TestListProjectsText(t *testing.T) {
 	t.Parallel()
 
@@ -195,6 +213,60 @@ func TestListProjectsText(t *testing.T) {
 	got := strings.TrimSpace(rt.stdout.String())
 	want := "project-id-1\tHouse\nproject-id-2\tWork"
 	if got != want {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestListProjectsEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "projects", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestTodayEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"today", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestInboxEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"inbox", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
 		t.Fatalf("unexpected output %q", got)
 	}
 }
@@ -227,6 +299,24 @@ func TestListAreasJSON(t *testing.T) {
 	}
 }
 
+func TestListAreasEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "areas", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
 func TestSearchText(t *testing.T) {
 	t.Parallel()
 
@@ -250,6 +340,24 @@ func TestSearchText(t *testing.T) {
 		t.Fatalf("unexpected query %q", client.query)
 	}
 	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tBuy milk" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestSearchEmptyJSONUsesArray(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"search", "missing", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "[]" {
 		t.Fatalf("unexpected output %q", got)
 	}
 }
