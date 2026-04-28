@@ -5,12 +5,13 @@
 - Keep the current command contract stable and covered by tests.
 - Keep non-mutating smoke checks current as commands change.
 - Keep macOS-only release wiring aligned with the `th` binary.
+- Verify the Homebrew cask after the first tagged release.
 
 ## Next
 
 - Add interactive confirmation for destructive commands.
 - Add an opt-in live Things integration test script for create, read, update, and delete flows.
-- Add package-manager publishing after the repo identity and command contract are stable.
+- Decide whether macOS signing/notarization is needed for public cask installs.
 
 ## Later
 

@@ -85,6 +85,65 @@ func TestListTodayText(t *testing.T) {
 	}
 }
 
+func TestTodayShortcutText(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		listTodo: []things.Todo{
+			{ID: "todo-id-1", Name: "Buy milk", Status: "open"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"today"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if client.listName != "Today" {
+		t.Fatalf("unexpected list name %q", client.listName)
+	}
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tBuy milk" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestInboxShortcutJSON(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		listTodo: []things.Todo{
+			{ID: "todo-id-1", Name: "Process receipt", Status: "open"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"inbox", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if client.listName != "Inbox" {
+		t.Fatalf("unexpected list name %q", client.listName)
+	}
+
+	var todos []things.Todo
+	if err := json.Unmarshal(rt.stdout.Bytes(), &todos); err != nil {
+		t.Fatalf("failed to parse JSON output: %v", err)
+	}
+	if len(todos) != 1 || todos[0].ID != "todo-id-1" {
+		t.Fatalf("unexpected todos %#v", todos)
+	}
+}
+
 func TestListJSON(t *testing.T) {
 	t.Parallel()
 

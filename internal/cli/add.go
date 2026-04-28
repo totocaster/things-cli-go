@@ -49,6 +49,9 @@ func newAddCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 			if root.json {
 				return output.JSON(runtime.Stdout, todo)
 			}
+			if root.quiet {
+				return nil
+			}
 
 			return output.Line(runtime.Stdout, "created todo %s", todo.ID)
 		},

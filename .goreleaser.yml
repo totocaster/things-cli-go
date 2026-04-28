@@ -43,6 +43,28 @@ checksum:
   name_template: checksums.txt
   algorithm: sha256
 
+homebrew_casks:
+  - name: th
+    ids:
+      - th-archive
+    binaries:
+      - th
+    repository:
+      owner: totocaster
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    commit_author:
+      name: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com
+    commit_msg_template: "chore: update th cask to {{ .Tag }}"
+    homepage: https://github.com/totocaster/things-go
+    description: Manage Things 3 tasks from the terminal
+    license: MIT
+    caveats: |
+      th controls Things 3 through macOS Automation.
+      Run `th doctor --check-automation` after install if macOS asks for permission.
+
 snapshot:
   version_template: "{{ .Tag }}-dev"
 
@@ -56,7 +78,7 @@ release:
   footer: |
     ---
 
-    Review the command contract, AppleScript coverage, and optional package-manager publishing before cutting a public release.
+    Review the command contract, AppleScript coverage, and Homebrew tap update before announcing a public release.
 
 changelog:
   sort: asc

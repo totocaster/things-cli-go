@@ -23,10 +23,16 @@ make build
 ./bin/th --help
 ```
 
-To install the built binary into `~/.local/bin`:
+To install from source into `~/.local/bin`:
 
 ```bash
 make install
+```
+
+After the first tagged release publishes the Homebrew tap cask:
+
+```bash
+brew install --cask totocaster/tap/th
 ```
 
 ## Commands
@@ -37,6 +43,8 @@ th add <title> [--list inbox|today|anytime|upcoming|someday | --project <id> | -
 
 th get <id>
 th list inbox|today|anytime|upcoming|someday|projects|areas
+th inbox
+th today
 th search <query>
 
 th rename <id> <title>
@@ -45,6 +53,8 @@ th schedule <id> YYYY-MM-DD
 th schedule <id> none
 th deadline <id> YYYY-MM-DD
 th deadline <id> none
+th due <id> YYYY-MM-DD
+th due <id> none
 th move <id> --list inbox|today|anytime|someday
 th move <id> --project <project-id>
 th move <id> --area <area-id>
@@ -69,6 +79,8 @@ th list today --json
 th delete <id> --yes --json
 ```
 
+Add `--quiet` or `-q` to suppress success output from mutating commands when you only need the exit code. JSON output still wins when `--json` is set.
+
 Destructive commands require `--yes`. `th delete` moves a to-do to Things Trash. `th trash empty --yes` permanently empties the entire Things Trash.
 
 ## Development
@@ -79,6 +91,13 @@ make test-race
 ```
 
 `make check` runs formatting, module tidying, unit tests, build, and non-mutating CLI smoke checks. Run `make lint` too when `golangci-lint` is installed.
+
+When GoReleaser is installed, release checks are:
+
+```bash
+make release-check
+make release-snapshot
+```
 
 ## Repository
 

@@ -7,6 +7,7 @@ This file is the behavior contract for `th`.
 - Follow [clig.dev](https://clig.dev/) unless the Things domain gives a stronger reason.
 - Default to concise human-readable text.
 - Offer `--json` for structured output.
+- Offer `--quiet` for mutating commands when scripts only need the exit code.
 - Keep success output quiet and predictable.
 - When a command changes Things state, print what changed.
 - Send errors to stderr and return non-zero exit codes.
@@ -54,6 +55,7 @@ This file is the behavior contract for `th`.
 - Keep lint passing in CI.
 - Pin tool versions when the latest release can change behavior unexpectedly.
 - Keep release paths current when binary names or entrypoints change.
+- Keep Homebrew tap publishing aligned with `.goreleaser.yml` and `RELEASE_SETUP.md`.
 
 ## Primary References
 

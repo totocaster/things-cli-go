@@ -98,6 +98,35 @@ func TestAddJSON(t *testing.T) {
 	}
 }
 
+func TestAddQuietSuppressesTextOutput(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		addTodo: things.Todo{
+			ID:     "todo-id-789",
+			Name:   "Buy tea",
+			Status: "open",
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"add", "Buy tea", "--quiet"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "" {
+		t.Fatalf("unexpected output %q", got)
+	}
+	if client.addInput.Name != "Buy tea" {
+		t.Fatalf("unexpected title %q", client.addInput.Name)
+	}
+}
+
 func TestAddRejectsConflictingScheduleFlags(t *testing.T) {
 	t.Parallel()
 

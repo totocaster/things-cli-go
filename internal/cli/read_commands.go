@@ -92,6 +92,53 @@ func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	}
 }
 
+func newInboxCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	return newBuiltInListCmd(runtime, root, builtInListCommandOptions{
+		use:     "inbox",
+		short:   "List Things Inbox to-dos",
+		example: "  th inbox\n  th inbox --json",
+		list:    "Inbox",
+	})
+}
+
+func newTodayCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	return newBuiltInListCmd(runtime, root, builtInListCommandOptions{
+		use:     "today",
+		short:   "List Things Today to-dos",
+		example: "  th today\n  th today --json",
+		list:    "Today",
+	})
+}
+
+type builtInListCommandOptions struct {
+	use     string
+	short   string
+	example string
+	list    string
+}
+
+func newBuiltInListCmd(runtime app.Runtime, root *rootOptions, options builtInListCommandOptions) *cobra.Command {
+	return &cobra.Command{
+		Use:     options.use,
+		Short:   options.short,
+		Args:    cobra.NoArgs,
+		Example: options.example,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := requireThingsClient(runtime)
+			if err != nil {
+				return err
+			}
+
+			todos, err := client.ListTodos(cmd.Context(), options.list)
+			if err != nil {
+				return err
+			}
+
+			return writeTodos(runtime, root, todos)
+		},
+	}
+}
+
 func newSearchCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:     "search <query>",

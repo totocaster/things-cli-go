@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added opt-in `doctor --check-automation`.
 - Added `schedule <id> none` and `deadline <id> none`.
 - Added non-mutating `make smoke` checks and aggregate `make check`.
+- Added `th inbox` and `th today` shortcuts for common lists.
+- Added `th due` as an alias for `th deadline`.
+- Added global `--quiet`/`-q` for mutating commands.
+- Added GoReleaser Homebrew cask publishing for `totocaster/homebrew-tap`.
+- Added CI release snapshot validation and stronger release workflow checks.
 
 ### Fixed
 

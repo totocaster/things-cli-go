@@ -8,7 +8,8 @@ import (
 )
 
 type rootOptions struct {
-	json bool
+	json  bool
+	quiet bool
 }
 
 // Execute builds the root command and runs it with the provided runtime.
@@ -49,6 +50,7 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 	cmd.SetOut(runtime.Stdout)
 	cmd.SetErr(runtime.Stderr)
 	cmd.PersistentFlags().BoolVar(&options.json, "json", false, "Render structured JSON output")
+	cmd.PersistentFlags().BoolVarP(&options.quiet, "quiet", "q", false, "Suppress success output for mutating commands")
 
 	cmd.AddCommand(
 		newAddCmd(runtime, options),
@@ -64,6 +66,8 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 		newShowCmd(runtime, options),
 		newGetCmd(runtime, options),
 		newListCmd(runtime, options),
+		newInboxCmd(runtime, options),
+		newTodayCmd(runtime, options),
 		newSearchCmd(runtime, options),
 		newDoctorCmd(runtime, options),
 		newConfigCmd(runtime, options),

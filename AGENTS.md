@@ -58,7 +58,8 @@ When writing the commit:
 When preparing a release:
 
 1. Confirm `make check` and `make test-race` pass locally.
-2. Review `README.md` and `CHANGELOG.md`.
-3. Tag with `vX.Y.Z`.
-4. Push the tag and watch `.github/workflows/release.yml`.
-5. Verify GitHub release assets and any downstream packaging enabled for the project.
+2. Confirm `make release-check` and `make release-snapshot` pass when GoReleaser is installed.
+3. Review `README.md`, `CHANGELOG.md`, and `RELEASE_SETUP.md`.
+4. Tag with `vX.Y.Z`.
+5. Push the tag and watch `.github/workflows/release.yml`.
+6. Verify GitHub release assets and the Homebrew cask update.

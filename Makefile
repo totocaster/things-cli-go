@@ -11,7 +11,7 @@ COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 
-.PHONY: build install test test-race fmt lint tidy smoke check clean release-snapshot help
+.PHONY: build install test test-race fmt lint tidy smoke check clean release-check release-snapshot help
 
 build:
 	@mkdir -p $(BUILD_DIR)
@@ -48,9 +48,12 @@ smoke: build
 	$(BUILD_DIR)/$(BINARY) cancel --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) get --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) list --help >/dev/null
+	$(BUILD_DIR)/$(BINARY) inbox --help >/dev/null
+	$(BUILD_DIR)/$(BINARY) today --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) search --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) schedule --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) deadline --help >/dev/null
+	$(BUILD_DIR)/$(BINARY) due --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) move --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) delete --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) show --help >/dev/null
@@ -67,8 +70,11 @@ check: fmt tidy test smoke
 clean:
 	rm -rf $(BUILD_DIR) dist coverage.out coverage.html
 
+release-check:
+	HOMEBREW_TAP_TOKEN=$${HOMEBREW_TAP_TOKEN:-local-check-token} $(GORELEASER) check
+
 release-snapshot:
-	$(GORELEASER) release --snapshot --clean
+	HOMEBREW_TAP_TOKEN=$${HOMEBREW_TAP_TOKEN:-local-snapshot-token} $(GORELEASER) release --snapshot --clean
 
 help:
 	@echo "make build            Build the CLI into ./bin"
@@ -81,4 +87,5 @@ help:
 	@echo "make smoke            Run non-mutating CLI smoke checks"
 	@echo "make check            Run fmt, tidy, test, and smoke"
 	@echo "make clean            Remove build artifacts"
+	@echo "make release-check    Validate GoReleaser configuration"
 	@echo "make release-snapshot Build release artifacts locally with GoReleaser"

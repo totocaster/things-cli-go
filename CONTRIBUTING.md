@@ -8,11 +8,13 @@ make test-race
 ```
 
 Run `make lint` too when `golangci-lint` is installed.
+Run `make release-check` and `make release-snapshot` too when GoReleaser is installed and release packaging changed.
 
 ## CLI Contract
 
 - Default output is concise text.
 - `--json` enables structured output for scripts.
+- `--quiet` suppresses successful mutating text output when scripts only need the exit code.
 - Errors go to stderr with non-zero exit codes.
 - Mutating commands should print what changed.
 - Destructive commands must require confirmation or `--yes`.

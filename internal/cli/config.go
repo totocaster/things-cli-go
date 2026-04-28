@@ -100,6 +100,9 @@ func newConfigInitCmd(runtime app.Runtime, options *rootOptions) *cobra.Command 
 			}
 
 			if !options.json {
+				if options.quiet {
+					return nil
+				}
 				return output.Line(runtime.Stdout, "created %s", response.File)
 			}
 

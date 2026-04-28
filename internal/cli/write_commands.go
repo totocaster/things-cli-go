@@ -128,6 +128,7 @@ func newScheduleCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 func newDeadlineCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return dateCommand(runtime, root, dateCommandOptions{
 		use:     "deadline <id> <date>",
+		aliases: []string{"due"},
 		short:   "Set a Things to-do deadline",
 		example: "  th deadline JLMPABC123 2026-05-01\n  th deadline JLMPABC123 none",
 		action:  "deadline_set",
@@ -307,6 +308,7 @@ func simpleIDCommand(runtime app.Runtime, root *rootOptions, options simpleIDCom
 
 type dateCommandOptions struct {
 	use         string
+	aliases     []string
 	short       string
 	example     string
 	action      string
@@ -320,6 +322,7 @@ type dateCommandOptions struct {
 func dateCommand(runtime app.Runtime, root *rootOptions, options dateCommandOptions) *cobra.Command {
 	return &cobra.Command{
 		Use:     options.use,
+		Aliases: options.aliases,
 		Short:   options.short,
 		Args:    cobra.ExactArgs(2),
 		Example: options.example,
@@ -433,6 +436,9 @@ func normalizeMoveList(value string) (string, error) {
 func writeAction(runtime app.Runtime, root *rootOptions, response actionResponse, format string, args ...any) error {
 	if root.json {
 		return output.JSON(runtime.Stdout, response)
+	}
+	if root.quiet {
+		return nil
 	}
 	return output.Line(runtime.Stdout, format, args...)
 }

@@ -72,6 +72,51 @@ func TestCompleteJSON(t *testing.T) {
 	}
 }
 
+func TestQuietSuppressesTextSuccessOutput(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"complete", "todo-id-1", "--quiet"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "" {
+		t.Fatalf("unexpected output %q", got)
+	}
+	if client.action != "complete" || client.id != "todo-id-1" {
+		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
+	}
+}
+
+func TestQuietDoesNotSuppressJSONOutput(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"complete", "todo-id-1", "--json", "--quiet"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	var response actionResponse
+	if err := json.Unmarshal(rt.stdout.Bytes(), &response); err != nil {
+		t.Fatalf("failed to parse JSON output: %v", err)
+	}
+	if response.ID != "todo-id-1" || response.Action != "completed" {
+		t.Fatalf("unexpected response %#v", response)
+	}
+}
+
 func TestScheduleParsesDate(t *testing.T) {
 	t.Parallel()
 
@@ -154,6 +199,28 @@ func TestDeadlineNoneClearsDeadlineJSON(t *testing.T) {
 	}
 	if response.ID != "todo-id-1" || response.Action != "deadline_cleared" || response.Date != "" {
 		t.Fatalf("unexpected response %#v", response)
+	}
+	if client.action != "clear_deadline" || client.id != "todo-id-1" {
+		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
+	}
+}
+
+func TestDueAliasClearsDeadline(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"due", "todo-id-1", "clear"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "cleared deadline for todo todo-id-1" {
+		t.Fatalf("unexpected output %q", got)
 	}
 	if client.action != "clear_deadline" || client.id != "todo-id-1" {
 		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
