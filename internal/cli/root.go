@@ -38,6 +38,14 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 
 	cmd.AddCommand(
 		newAddCmd(runtime, options),
+		newRenameCmd(runtime, options),
+		newNotesCmd(runtime, options),
+		newCompleteCmd(runtime, options),
+		newCancelCmd(runtime, options),
+		newScheduleCmd(runtime, options),
+		newDeadlineCmd(runtime, options),
+		newDeleteCmd(runtime, options),
+		newShowCmd(runtime, options),
 		newDoctorCmd(runtime, options),
 		newConfigCmd(runtime, options),
 		newCompletionCmd(runtime),

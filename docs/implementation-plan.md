@@ -127,27 +127,28 @@ Status: complete.
 - Pass all user input as argv. Never interpolate task names, notes, tags, or IDs into the script body.
 - Implement:
   - `AddTodo` - complete
-  - `RenameTodo` - client method present, CLI pending
-  - `SetNotes` - client method present, CLI pending
-  - `CompleteTodo` - client method present, CLI pending
-  - `CancelTodo` - client method present, CLI pending
-  - `ScheduleTodo` - client method present, CLI pending
-  - `DeleteTodo` - client method present, CLI pending
-  - `ShowTodo`
+  - `RenameTodo` - complete
+  - `SetNotes` - complete
+  - `CompleteTodo` - complete
+  - `CancelTodo` - complete
+  - `ScheduleTodo` - complete
+  - `SetDeadline` - complete
+  - `DeleteTodo` - complete
+  - `ShowTodo` - complete
 - Build AppleScript date values from numeric year/month/day components, not locale-sensitive date strings.
 
 ### 3. CLI MVP
 
 - Add commands:
   - `add` - complete
-  - `rename`
-  - `notes`
-  - `complete`
-  - `cancel`
-  - `delete`
-  - `schedule`
-  - `deadline`
-  - `show`
+  - `rename` - complete
+  - `notes` - complete
+  - `complete` - complete
+  - `cancel` - complete
+  - `delete` - complete
+  - `schedule` - complete
+  - `deadline` - complete
+  - `show` - complete
 - Add focused command tests for parsing, validation, JSON/text output, and exit codes.
 - Add script-construction tests using a fake `ScriptRunner`.
 

@@ -14,5 +14,7 @@ type Client interface {
 	CompleteTodo(ctx context.Context, id string) error
 	CancelTodo(ctx context.Context, id string) error
 	ScheduleTodo(ctx context.Context, id string, date time.Time) error
+	SetDeadline(ctx context.Context, id string, date time.Time) error
 	DeleteTodo(ctx context.Context, id string) error
+	ShowTodo(ctx context.Context, id string) error
 }

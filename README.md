@@ -18,13 +18,21 @@ The repository is scaffolded from [`totocaster/cli-app-go-template`](https://git
 
 ```text
 th add <title>
+th rename <id> <title>
+th notes <id> --set <text>
+th schedule <id> <date>
+th deadline <id> <date>
+th complete <id>
+th cancel <id>
+th delete <id> --yes
+th show <id>
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version
 ```
 
-## Planned MVP Commands
+## Planned Read Commands
 
 ```bash
 th add "Buy milk" --today
@@ -32,13 +40,6 @@ th add "Buy milk" --when 2026-04-29 --deadline 2026-05-01
 th add "Buy milk" --notes "2%" --tag Errand --tag Home
 th list today
 th get <id>
-th rename <id> "Buy oat milk"
-th schedule <id> 2026-04-29
-th deadline <id> 2026-05-01
-th complete <id>
-th cancel <id>
-th show <id>
-th delete <id> --yes
 ```
 
 Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX and staged build plan.

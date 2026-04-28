@@ -147,6 +147,11 @@ type fakeThingsClient struct {
 	addInput things.AddTodoInput
 	addTodo  things.Todo
 	addErr   error
+	action   string
+	id       string
+	text     string
+	date     time.Time
+	err      error
 }
 
 func (f *fakeThingsClient) AddTodo(ctx context.Context, input things.AddTodoInput) (things.Todo, error) {
@@ -162,25 +167,53 @@ func (f *fakeThingsClient) GetTodo(ctx context.Context, id string) (things.Todo,
 }
 
 func (f *fakeThingsClient) RenameTodo(ctx context.Context, id string, name string) error {
-	return errors.New("not implemented")
+	f.action = "rename"
+	f.id = id
+	f.text = name
+	return f.err
 }
 
 func (f *fakeThingsClient) SetNotes(ctx context.Context, id string, notes string) error {
-	return errors.New("not implemented")
+	f.action = "notes"
+	f.id = id
+	f.text = notes
+	return f.err
 }
 
 func (f *fakeThingsClient) CompleteTodo(ctx context.Context, id string) error {
-	return errors.New("not implemented")
+	f.action = "complete"
+	f.id = id
+	return f.err
 }
 
 func (f *fakeThingsClient) CancelTodo(ctx context.Context, id string) error {
-	return errors.New("not implemented")
+	f.action = "cancel"
+	f.id = id
+	return f.err
 }
 
 func (f *fakeThingsClient) ScheduleTodo(ctx context.Context, id string, date time.Time) error {
-	return errors.New("not implemented")
+	f.action = "schedule"
+	f.id = id
+	f.date = date
+	return f.err
+}
+
+func (f *fakeThingsClient) SetDeadline(ctx context.Context, id string, date time.Time) error {
+	f.action = "deadline"
+	f.id = id
+	f.date = date
+	return f.err
 }
 
 func (f *fakeThingsClient) DeleteTodo(ctx context.Context, id string) error {
-	return errors.New("not implemented")
+	f.action = "delete"
+	f.id = id
+	return f.err
+}
+
+func (f *fakeThingsClient) ShowTodo(ctx context.Context, id string) error {
+	f.action = "show"
+	f.id = id
+	return f.err
 }

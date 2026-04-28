@@ -80,8 +80,16 @@ func (c *AppleScriptClient) ScheduleTodo(ctx context.Context, id string, date ti
 	return c.run(ctx, scheduleTodoScript, append([]string{id}, dateArgs(&date)...)...)
 }
 
+func (c *AppleScriptClient) SetDeadline(ctx context.Context, id string, date time.Time) error {
+	return c.run(ctx, setDeadlineScript, append([]string{id}, dateArgs(&date)...)...)
+}
+
 func (c *AppleScriptClient) DeleteTodo(ctx context.Context, id string) error {
 	return c.run(ctx, deleteTodoScript, id)
+}
+
+func (c *AppleScriptClient) ShowTodo(ctx context.Context, id string) error {
+	return c.run(ctx, showTodoScript, id)
 }
 
 func (c *AppleScriptClient) run(ctx context.Context, script string, args ...string) error {
@@ -219,11 +227,37 @@ on run argv
 end run
 `
 
+const setDeadlineScript = `
+on run argv
+  set taskID to item 1 of argv
+  set dueYear to item 2 of argv
+  set dueMonth to item 3 of argv
+  set dueDay to item 4 of argv
+  tell application "Things3"
+    set dueValue to current date
+    set year of dueValue to (dueYear as integer)
+    set month of dueValue to (dueMonth as integer)
+    set day of dueValue to (dueDay as integer)
+    set time of dueValue to 0
+    set due date of to do id taskID to dueValue
+  end tell
+end run
+`
+
 const deleteTodoScript = `
 on run argv
   set taskID to item 1 of argv
   tell application "Things3"
     delete to do id taskID
+  end tell
+end run
+`
+
+const showTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    show to do id taskID
   end tell
 end run
 `

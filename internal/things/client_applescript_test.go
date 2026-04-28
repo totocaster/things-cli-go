@@ -73,6 +73,78 @@ func TestAppleScriptClientAddTodoRejectsEmptyReturnedID(t *testing.T) {
 	}
 }
 
+func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
+	t.Parallel()
+
+	date := time.Date(2026, time.April, 29, 0, 0, 0, 0, time.UTC)
+
+	tests := []struct {
+		name     string
+		run      func(*AppleScriptClient) error
+		wantArgs []string
+	}{
+		{
+			name: "rename",
+			run: func(client *AppleScriptClient) error {
+				return client.RenameTodo(context.Background(), "todo-id-1", `Buy "oat" milk`)
+			},
+			wantArgs: []string{"todo-id-1", `Buy "oat" milk`},
+		},
+		{
+			name: "notes",
+			run: func(client *AppleScriptClient) error {
+				return client.SetNotes(context.Background(), "todo-id-1", "Remember 2%")
+			},
+			wantArgs: []string{"todo-id-1", "Remember 2%"},
+		},
+		{
+			name: "schedule",
+			run: func(client *AppleScriptClient) error {
+				return client.ScheduleTodo(context.Background(), "todo-id-1", date)
+			},
+			wantArgs: []string{"todo-id-1", "2026", "4", "29"},
+		},
+		{
+			name: "deadline",
+			run: func(client *AppleScriptClient) error {
+				return client.SetDeadline(context.Background(), "todo-id-1", date)
+			},
+			wantArgs: []string{"todo-id-1", "2026", "4", "29"},
+		},
+		{
+			name: "delete",
+			run: func(client *AppleScriptClient) error {
+				return client.DeleteTodo(context.Background(), "todo-id-1")
+			},
+			wantArgs: []string{"todo-id-1"},
+		},
+		{
+			name: "show",
+			run: func(client *AppleScriptClient) error {
+				return client.ShowTodo(context.Background(), "todo-id-1")
+			},
+			wantArgs: []string{"todo-id-1"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			runner := &recordingRunner{output: "ok"}
+			client := NewAppleScriptClient(runner)
+
+			if err := tt.run(client); err != nil {
+				t.Fatalf("method returned error: %v", err)
+			}
+
+			if got := strings.Join(runner.args, "\x00"); got != strings.Join(tt.wantArgs, "\x00") {
+				t.Fatalf("unexpected args %#v", runner.args)
+			}
+		})
+	}
+}
+
 type recordingRunner struct {
 	script string
 	args   []string

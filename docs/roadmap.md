@@ -9,8 +9,8 @@
 
 ## Next
 
-- Add remaining MVP write commands: `rename`, `notes`, `complete`, `cancel`, `delete`, `schedule`, `deadline`, and `show`.
-- Add focused tests around CLI validation and AppleScript runner calls.
+- Add `get` and `list today` using AppleScript.
+- Add stable text and JSON rendering for read commands.
 - Improve `doctor` with an opt-in Automation permission check.
 
 ## Later
