@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"testing"
 	"time"
 
@@ -30,6 +31,9 @@ func newTestRuntime(t *testing.T) testRuntime {
 		},
 		ConfigDir: func() (string, error) {
 			return dir, nil
+		},
+		AutomationCheck: func(ctx context.Context) error {
+			return nil
 		},
 		Build: app.BuildInfo{
 			Binary:  "th",

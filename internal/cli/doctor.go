@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 
@@ -18,6 +19,7 @@ type doctorResponse struct {
 	OsaScriptPath        string `json:"osascript_path,omitempty"`
 	OsaScriptFound       bool   `json:"osascript_found"`
 	AutomationPermission string `json:"automation_permission"`
+	AutomationError      string `json:"automation_error,omitempty"`
 	ConfigDir            string `json:"config_dir"`
 	ConfigFile           string `json:"config_file"`
 	ConfigExists         bool   `json:"config_exists"`
@@ -25,10 +27,12 @@ type doctorResponse struct {
 }
 
 func newDoctorCmd(runtime app.Runtime, options *rootOptions) *cobra.Command {
-	return &cobra.Command{
+	var checkAutomation bool
+
+	cmd := &cobra.Command{
 		Use:     "doctor",
 		Short:   "Check local requirements for controlling Things 3",
-		Example: "  th doctor\n  th doctor --json",
+		Example: "  th doctor\n  th doctor --check-automation\n  th doctor --json",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			configDir, err := runtime.ConfigDir()
 			if err != nil {
@@ -72,6 +76,18 @@ func newDoctorCmd(runtime app.Runtime, options *rootOptions) *cobra.Command {
 				CurrentTime:          runtime.Now().UTC().Format("2006-01-02T15:04:05Z07:00"),
 			}
 
+			if checkAutomation {
+				if runtime.AutomationCheck == nil {
+					response.AutomationPermission = "failed"
+					response.AutomationError = "automation check is not configured"
+				} else if err := runtime.AutomationCheck(cmd.Context()); err != nil {
+					response.AutomationPermission = "failed"
+					response.AutomationError = automationErrorMessage(err)
+				} else {
+					response.AutomationPermission = "ok"
+				}
+			}
+
 			if !options.json {
 				if err := output.Line(runtime.Stdout, "binary: %s", response.App); err != nil {
 					return err
@@ -85,7 +101,11 @@ func newDoctorCmd(runtime app.Runtime, options *rootOptions) *cobra.Command {
 				if err := output.Line(runtime.Stdout, "osascript: %s", formatCheck(response.OsaScriptFound, response.OsaScriptPath)); err != nil {
 					return err
 				}
-				if err := output.Line(runtime.Stdout, "automation_permission: %s", response.AutomationPermission); err != nil {
+				automationStatus := response.AutomationPermission
+				if response.AutomationError != "" {
+					automationStatus += " (" + response.AutomationError + ")"
+				}
+				if err := output.Line(runtime.Stdout, "automation_permission: %s", automationStatus); err != nil {
 					return err
 				}
 				if err := output.Line(runtime.Stdout, "config_dir: %s", response.ConfigDir); err != nil {
@@ -103,6 +123,16 @@ func newDoctorCmd(runtime app.Runtime, options *rootOptions) *cobra.Command {
 			return output.JSON(runtime.Stdout, response)
 		},
 	}
+
+	cmd.Flags().BoolVar(&checkAutomation, "check-automation", false, "Run a read-only AppleScript check for macOS Automation permission")
+	return cmd
+}
+
+func automationErrorMessage(err error) string {
+	if errors.Is(err, os.ErrPermission) {
+		return "permission denied"
+	}
+	return err.Error()
 }
 
 func formatCheck(ok bool, detail string) string {

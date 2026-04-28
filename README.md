@@ -34,6 +34,7 @@ th get <id>
 th list inbox|today|anytime|upcoming|someday|projects|areas
 th search <query>
 th doctor
+th doctor --check-automation
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version

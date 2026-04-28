@@ -38,6 +38,7 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
   - `list inbox|today|anytime|upcoming|someday|projects|areas`
   - `search`
 - JSON mode emits structured errors to stderr with an exit code field.
+- `doctor --check-automation` runs an opt-in read-only AppleScript permission check.
 - macOS-only GoReleaser targets.
 - Unit tests for command behavior and path helpers.
 - Repo docs:
@@ -70,6 +71,7 @@ th get <id>
 th list inbox|today|anytime|upcoming|someday|projects|areas
 th search <query>
 th doctor
+th doctor --check-automation
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version
@@ -84,6 +86,7 @@ make test
 make build
 ./bin/th doctor
 ./bin/th doctor --json
+./bin/th doctor --help
 ./bin/th add --help
 ./bin/th complete --help
 ./bin/th delete --help
@@ -98,6 +101,6 @@ make build
 
 ## Known Follow-Up Work
 
-- Add interactive confirmation for destructive commands.
 - Add `schedule <id> none` and deadline clearing.
+- Add interactive confirmation for destructive commands.
 - Add package-manager publishing only after the repo identity is stable.
