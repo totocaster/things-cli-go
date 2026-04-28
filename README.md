@@ -7,12 +7,12 @@
 
 `th` is a short macOS CLI for managing Things 3 tasks from the terminal.
 
-It talks to Things through the app's supported AppleScript automation, so creates, updates, scheduling, completion, and trash operations go through Things itself. It does not write directly to the Things database.
+It reads Things data directly from the local Things database in read-only mode for speed. Creates, updates, scheduling, completion, reveal, and trash operations still go through Things' supported AppleScript automation. It never writes directly to the Things database.
 
 ## Highlights
 
 - Fast task capture with notes, tags, scheduling, deadlines, and target placement.
-- Read commands for individual to-dos, built-in lists, projects, areas, and search.
+- Fast read commands for individual to-dos, built-in lists, projects, areas, and search.
 - Update commands for names, notes, schedule dates, deadlines, list/project/area moves, completion, cancellation, and app reveal.
 - Script-friendly output with concise text by default, `--json` when you need structured data, and `--quiet` when only the exit code matters.
 - Destructive commands require `--yes`.
@@ -46,6 +46,7 @@ make install
 
 - macOS.
 - Things 3 installed and scriptable as `Things3`.
+- A readable local Things database under the Things group container.
 - `osascript` on `PATH`.
 
 Check your local setup:

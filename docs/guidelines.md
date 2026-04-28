@@ -16,9 +16,10 @@ This file is the behavior contract for `th`.
 
 ## Things Automation
 
-- Use AppleScript through `osascript` for Things operations.
+- Use read-only SQLite access for read commands.
+- Use AppleScript through `osascript` for Things mutations.
 - Pass all user input through AppleScript `argv`; do not concatenate task titles, notes, tags, IDs, or dates into script bodies.
-- Treat direct SQLite access as read-only and optional.
+- Treat direct SQLite access as read-only.
 - Do not rely on hidden or private AppleScript dictionary members for stable behavior.
 - Be explicit about date semantics: scheduled/start date is `--when`; Things deadline is `--deadline`.
 

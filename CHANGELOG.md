@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added global `--quiet`/`-q` for mutating commands.
 - Added GoReleaser Homebrew cask publishing for `totocaster/homebrew-tap`.
 - Added CI release snapshot validation and stronger release workflow checks.
+- Added a read-only SQLite Things client for fast read commands.
 
 ### Fixed
 
@@ -33,5 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Switched default CLI output to text with `--json` for structured output.
+- Switched read-only commands from AppleScript reads to direct read-only Things database reads.
 - Configured macOS-only release targets.
 - Aligned module and release URLs with `totocaster/things-cli-go`.

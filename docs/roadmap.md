@@ -3,6 +3,7 @@
 ## Now
 
 - Keep the current command contract stable and covered by tests.
+- Keep read-only SQLite behavior aligned with existing read command output.
 - Keep non-mutating smoke checks current as commands change.
 - Keep macOS-only release wiring aligned with the `th` binary.
 - Verify the Homebrew cask after the first tagged release.
@@ -15,7 +16,6 @@
 
 ## Later
 
-- Add optional read-only SQLite adapter for fast exports.
 - Add fuzzy matching only behind explicit user intent.
 - Add checklist support after AppleScript coverage is confirmed.
 - Add tag management commands if Things AppleScript behavior is stable enough for a clean CLI contract.

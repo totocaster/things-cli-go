@@ -23,10 +23,13 @@ type Runtime struct {
 
 // DefaultRuntime wires the real process dependencies for the CLI.
 func DefaultRuntime(build BuildInfo) Runtime {
+	now := time.Now
+	appleScriptClient := things.NewAppleScriptClient(things.RunnerFunc(things.RunAppleScript))
+
 	return Runtime{
 		Stdout: os.Stdout,
 		Stderr: os.Stderr,
-		Now:    time.Now,
+		Now:    now,
 		ConfigDir: func() (string, error) {
 			return paths.ConfigDir(build.Binary)
 		},
@@ -34,7 +37,10 @@ func DefaultRuntime(build BuildInfo) Runtime {
 			_, err := things.RunAppleScript(ctx, `tell application "Things3" to return id`)
 			return err
 		},
-		Things: things.NewAppleScriptClient(things.RunnerFunc(things.RunAppleScript)),
-		Build:  build,
+		Things: things.NewHybridClient(
+			things.NewSQLiteClient(things.DefaultSQLiteDatabasePath, now),
+			appleScriptClient,
+		),
+		Build: build,
 	}
 }
