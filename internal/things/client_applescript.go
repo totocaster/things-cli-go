@@ -457,7 +457,7 @@ const clearDeadlineScript = `
 on run argv
   set taskID to item 1 of argv
   tell application "Things3"
-    set due date of to do id taskID to ""
+    delete due date of to do id taskID
   end tell
 end run
 `

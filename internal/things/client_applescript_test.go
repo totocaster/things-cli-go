@@ -79,9 +79,10 @@ func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
 	date := time.Date(2026, time.April, 29, 0, 0, 0, 0, time.UTC)
 
 	tests := []struct {
-		name     string
-		run      func(*AppleScriptClient) error
-		wantArgs []string
+		name       string
+		run        func(*AppleScriptClient) error
+		wantArgs   []string
+		wantScript string
 	}{
 		{
 			name: "rename",
@@ -123,7 +124,8 @@ func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
 			run: func(client *AppleScriptClient) error {
 				return client.ClearDeadline(context.Background(), "todo-id-1")
 			},
-			wantArgs: []string{"todo-id-1"},
+			wantArgs:   []string{"todo-id-1"},
+			wantScript: "delete due date",
 		},
 		{
 			name: "move",
@@ -168,6 +170,9 @@ func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
 
 			if got := strings.Join(runner.args, "\x00"); got != strings.Join(tt.wantArgs, "\x00") {
 				t.Fatalf("unexpected args %#v", runner.args)
+			}
+			if tt.wantScript != "" && !strings.Contains(runner.script, tt.wantScript) {
+				t.Fatalf("expected script to contain %q, got %q", tt.wantScript, runner.script)
 			}
 		})
 	}
