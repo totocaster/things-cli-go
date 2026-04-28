@@ -1,0 +1,62 @@
+# Status
+
+Last updated: 2026-04-28
+
+## Goal
+
+Build `th`, a short macOS CLI for managing Things 3 tasks through supported app automation APIs.
+
+## Implemented
+
+- Repository scaffolded from `totocaster/cli-app-go-template`.
+- Binary renamed to `th`.
+- Module path set to `github.com/totocaster/things-go`.
+- Default text output with `--json` for structured output.
+- Modular Cobra CLI under `cmd/` and `internal/`.
+- Build metadata injection via ldflags.
+- Current support commands:
+  - `doctor`
+  - `config path|template|init`
+  - `completion`
+  - `version`
+- `doctor` reports Things app path, `osascript`, config path, and build metadata.
+- `internal/things` includes the initial domain model, client interface, and AppleScript runner.
+- macOS-only GoReleaser targets.
+- Unit tests for command behavior and path helpers.
+- Repo docs:
+  - `AGENTS.md`
+  - `README.md`
+  - `docs/guidelines.md`
+  - `docs/architecture.md`
+  - `docs/implementation-plan.md`
+  - `docs/roadmap.md`
+  - `CHANGELOG.md`
+  - `RELEASE_SETUP.md`
+
+## Current Command Set
+
+```text
+th doctor
+th config path|template|init
+th completion bash|zsh|fish|powershell
+th version
+```
+
+## Verification Commands
+
+```bash
+go mod tidy
+make fmt
+make test
+make build
+./bin/th doctor
+./bin/th doctor --json
+```
+
+## Known Follow-Up Work
+
+- Implement the AppleScript client.
+- Add the MVP Things commands.
+- Add JSON error output for `--json` mode.
+- Add interactive confirmation for destructive commands.
+- Add package-manager publishing only after the repo identity is stable.

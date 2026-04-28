@@ -1,0 +1,18 @@
+package things
+
+import (
+	"context"
+	"time"
+)
+
+// Client describes Things operations the CLI depends on.
+type Client interface {
+	AddTodo(ctx context.Context, input AddTodoInput) (Todo, error)
+	GetTodo(ctx context.Context, id string) (Todo, error)
+	RenameTodo(ctx context.Context, id string, name string) error
+	SetNotes(ctx context.Context, id string, notes string) error
+	CompleteTodo(ctx context.Context, id string) error
+	CancelTodo(ctx context.Context, id string) error
+	ScheduleTodo(ctx context.Context, id string, date time.Time) error
+	DeleteTodo(ctx context.Context, id string) error
+}
