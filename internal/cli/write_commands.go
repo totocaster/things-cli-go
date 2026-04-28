@@ -111,11 +111,16 @@ func newScheduleCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return dateCommand(runtime, root, dateCommandOptions{
 		use:     "schedule <id> <date>",
 		short:   "Schedule a Things to-do",
-		example: "  th schedule JLMPABC123 2026-04-29",
+		example: "  th schedule JLMPABC123 2026-04-29\n  th schedule JLMPABC123 none",
 		action:  "scheduled",
 		text:    "scheduled todo %s for %s",
 		run: func(ctx commandContext, id string, date time.Time) error {
 			return ctx.client.ScheduleTodo(ctx.cmd.Context(), id, date)
+		},
+		clearAction: "schedule_cleared",
+		clearText:   "cleared schedule for todo %s",
+		runClear: func(ctx commandContext, id string) error {
+			return ctx.client.ClearSchedule(ctx.cmd.Context(), id)
 		},
 	})
 }
@@ -124,11 +129,16 @@ func newDeadlineCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return dateCommand(runtime, root, dateCommandOptions{
 		use:     "deadline <id> <date>",
 		short:   "Set a Things to-do deadline",
-		example: "  th deadline JLMPABC123 2026-05-01",
+		example: "  th deadline JLMPABC123 2026-05-01\n  th deadline JLMPABC123 none",
 		action:  "deadline_set",
 		text:    "set deadline for todo %s to %s",
 		run: func(ctx commandContext, id string, date time.Time) error {
 			return ctx.client.SetDeadline(ctx.cmd.Context(), id, date)
+		},
+		clearAction: "deadline_cleared",
+		clearText:   "cleared deadline for todo %s",
+		runClear: func(ctx commandContext, id string) error {
+			return ctx.client.ClearDeadline(ctx.cmd.Context(), id)
 		},
 	})
 }
@@ -296,12 +306,15 @@ func simpleIDCommand(runtime app.Runtime, root *rootOptions, options simpleIDCom
 }
 
 type dateCommandOptions struct {
-	use     string
-	short   string
-	example string
-	action  string
-	text    string
-	run     func(commandContext, string, time.Time) error
+	use         string
+	short       string
+	example     string
+	action      string
+	text        string
+	run         func(commandContext, string, time.Time) error
+	clearAction string
+	clearText   string
+	runClear    func(commandContext, string) error
 }
 
 func dateCommand(runtime app.Runtime, root *rootOptions, options dateCommandOptions) *cobra.Command {
@@ -319,6 +332,19 @@ func dateCommand(runtime app.Runtime, root *rootOptions, options dateCommandOpti
 			id, err := cleanID(args[0])
 			if err != nil {
 				return newExitError(2, err)
+			}
+
+			if isClearDateArg(args[1]) && options.runClear != nil {
+				if err := options.runClear(commandContext{cmd: cmd, client: client}, id); err != nil {
+					return err
+				}
+				return writeAction(
+					runtime,
+					root,
+					actionResponse{ID: id, Action: options.clearAction},
+					options.clearText,
+					id,
+				)
 			}
 
 			date, err := parseCLIDate(args[1])
@@ -340,6 +366,15 @@ func dateCommand(runtime app.Runtime, root *rootOptions, options dateCommandOpti
 				dateText,
 			)
 		},
+	}
+}
+
+func isClearDateArg(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "none", "clear":
+		return true
+	default:
+		return false
 	}
 }
 

@@ -241,10 +241,22 @@ func (f *fakeThingsClient) ScheduleTodo(ctx context.Context, id string, date tim
 	return f.err
 }
 
+func (f *fakeThingsClient) ClearSchedule(ctx context.Context, id string) error {
+	f.action = "clear_schedule"
+	f.id = id
+	return f.err
+}
+
 func (f *fakeThingsClient) SetDeadline(ctx context.Context, id string, date time.Time) error {
 	f.action = "deadline"
 	f.id = id
 	f.date = date
+	return f.err
+}
+
+func (f *fakeThingsClient) ClearDeadline(ctx context.Context, id string) error {
+	f.action = "clear_deadline"
+	f.id = id
 	return f.err
 }
 

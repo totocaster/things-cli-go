@@ -105,11 +105,25 @@ func TestAppleScriptClientMutationMethodsUseArguments(t *testing.T) {
 			wantArgs: []string{"todo-id-1", "2026", "4", "29"},
 		},
 		{
+			name: "clear schedule",
+			run: func(client *AppleScriptClient) error {
+				return client.ClearSchedule(context.Background(), "todo-id-1")
+			},
+			wantArgs: []string{"todo-id-1"},
+		},
+		{
 			name: "deadline",
 			run: func(client *AppleScriptClient) error {
 				return client.SetDeadline(context.Background(), "todo-id-1", date)
 			},
 			wantArgs: []string{"todo-id-1", "2026", "4", "29"},
+		},
+		{
+			name: "clear deadline",
+			run: func(client *AppleScriptClient) error {
+				return client.ClearDeadline(context.Background(), "todo-id-1")
+			},
+			wantArgs: []string{"todo-id-1"},
 		},
 		{
 			name: "move",

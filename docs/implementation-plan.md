@@ -147,8 +147,8 @@ Status: complete.
   - `cancel` - complete
   - `delete` - complete
   - `move` - complete
-  - `schedule` - complete
-  - `deadline` - complete
+  - `schedule` - complete, including `none`
+  - `deadline` - complete, including `none`
   - `show` - complete
 - Add focused command tests for parsing, validation, JSON/text output, and exit codes.
 - Add script-construction tests using a fake `ScriptRunner`.
@@ -168,6 +168,7 @@ Status: complete.
 - Add `doctor` checks that can safely validate Automation permission after the first AppleScript client exists.
 - Require `--yes` for destructive commands. Interactive confirmation is still deferred.
 - Add `trash empty` - complete.
+- Add `schedule <id> none` and `deadline <id> none` - complete.
 
 ### 6. Later
 

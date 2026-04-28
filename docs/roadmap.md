@@ -10,7 +10,7 @@
 ## Next
 
 - Add interactive confirmation for destructive commands.
-- Add `schedule <id> none` and deadline clearing.
+- Add live Things validation notes or an opt-in integration test script.
 
 ## Later
 

@@ -21,7 +21,9 @@ th add <title>
 th rename <id> <title>
 th notes <id> --set <text>
 th schedule <id> <date>
+th schedule <id> none
 th deadline <id> <date>
+th deadline <id> none
 th move <id> --list today
 th move <id> --project <project-id>
 th move <id> --area <area-id>

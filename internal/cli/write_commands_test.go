@@ -94,6 +94,28 @@ func TestScheduleParsesDate(t *testing.T) {
 	}
 }
 
+func TestScheduleNoneClearsSchedule(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"schedule", "todo-id-1", "none"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "cleared schedule for todo todo-id-1" {
+		t.Fatalf("unexpected output %q", got)
+	}
+	if client.action != "clear_schedule" || client.id != "todo-id-1" {
+		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
+	}
+}
+
 func TestDeadlineRejectsInvalidDate(t *testing.T) {
 	t.Parallel()
 
@@ -109,6 +131,32 @@ func TestDeadlineRejectsInvalidDate(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "invalid date") {
 		t.Fatalf("unexpected error %q", err)
+	}
+}
+
+func TestDeadlineNoneClearsDeadlineJSON(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"deadline", "todo-id-1", "none", "--json"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	var response actionResponse
+	if err := json.Unmarshal(rt.stdout.Bytes(), &response); err != nil {
+		t.Fatalf("failed to parse JSON output: %v", err)
+	}
+	if response.ID != "todo-id-1" || response.Action != "deadline_cleared" || response.Date != "" {
+		t.Fatalf("unexpected response %#v", response)
+	}
+	if client.action != "clear_deadline" || client.id != "todo-id-1" {
+		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
 	}
 }
 

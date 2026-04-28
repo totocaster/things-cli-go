@@ -17,5 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added structured JSON stderr for errors when `--json` is set.
 - Added `move` and `trash empty --yes`.
 - Added opt-in `doctor --check-automation`.
+- Added `schedule <id> none` and `deadline <id> none`.
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.

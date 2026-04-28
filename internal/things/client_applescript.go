@@ -121,8 +121,16 @@ func (c *AppleScriptClient) ScheduleTodo(ctx context.Context, id string, date ti
 	return c.run(ctx, scheduleTodoScript, append([]string{id}, dateArgs(&date)...)...)
 }
 
+func (c *AppleScriptClient) ClearSchedule(ctx context.Context, id string) error {
+	return c.run(ctx, clearScheduleScript, id)
+}
+
 func (c *AppleScriptClient) SetDeadline(ctx context.Context, id string, date time.Time) error {
 	return c.run(ctx, setDeadlineScript, append([]string{id}, dateArgs(&date)...)...)
+}
+
+func (c *AppleScriptClient) ClearDeadline(ctx context.Context, id string) error {
+	return c.run(ctx, clearDeadlineScript, id)
 }
 
 func (c *AppleScriptClient) MoveTodo(ctx context.Context, id string, input MoveTodoInput) error {
@@ -432,6 +440,24 @@ on run argv
     set day of dueValue to (dueDay as integer)
     set time of dueValue to 0
     set due date of to do id taskID to dueValue
+  end tell
+end run
+`
+
+const clearScheduleScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    move to do id taskID to list "Anytime"
+  end tell
+end run
+`
+
+const clearDeadlineScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    set due date of to do id taskID to ""
   end tell
 end run
 `
