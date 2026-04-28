@@ -21,7 +21,8 @@ Run `make release-check` and `make release-snapshot` too when GoReleaser is inst
 
 ## Things Automation Contract
 
-- Use AppleScript through `osascript` for Things operations.
+- Use read-only SQLite access for read commands.
+- Use AppleScript through `osascript` for Things mutations.
 - Pass user input as AppleScript `argv`.
 - Never concatenate unsanitized task data into AppleScript source.
 - Do not write to Things' SQLite database.

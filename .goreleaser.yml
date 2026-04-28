@@ -62,8 +62,8 @@ homebrew_casks:
     description: Manage Things 3 tasks from the terminal
     license: MIT
     caveats: |
-      th controls Things 3 through macOS Automation.
-      Run `th doctor --check-automation` after install if macOS asks for permission.
+      th reads Things data locally and uses macOS Automation for mutations.
+      Run `th doctor --check-automation` if macOS asks for Things automation permission.
 
 snapshot:
   version_template: "{{ .Tag }}-dev"
@@ -73,12 +73,18 @@ release:
   header: |
     ## th {{ .Version }} ({{ .Date }})
 
-    Release generated for the Things 3 task CLI.
+    `th` is a macOS command-line tool for managing Things 3 tasks from the terminal.
 
   footer: |
     ---
 
-    Review the command contract, AppleScript coverage, and Homebrew tap update before announcing a public release.
+    Install with Homebrew:
+
+    ```bash
+    brew install --cask totocaster/tap/th
+    ```
+
+    Licensed under the MIT License.
 
 changelog:
   sort: asc

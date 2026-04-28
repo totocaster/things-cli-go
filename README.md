@@ -165,4 +165,4 @@ Project notes live in [`docs/architecture.md`](docs/architecture.md), [`docs/gui
 
 ## License
 
-MIT
+`th` is released under the [MIT License](LICENSE).

@@ -7,13 +7,13 @@ This project includes GitHub Actions plus GoReleaser for tagged releases.
 - `GITHUB_TOKEN` is provided by GitHub Actions and publishes release artifacts to `totocaster/things-cli-go`.
 - `HOMEBREW_TAP_TOKEN` must be a separate token with contents write access to `totocaster/homebrew-tap`.
 
-## Before First Release
+## Release Checklist
 
-1. Confirm the repository URL and badge URLs are final.
-2. Confirm the command contract in `README.md`.
-3. Review `CHANGELOG.md` and `docs/roadmap.md`.
-4. Confirm `HOMEBREW_TAP_TOKEN` can write to `totocaster/homebrew-tap`.
-5. Run the local release checks.
+1. Confirm the command contract in `README.md`.
+2. Review `CHANGELOG.md`, `docs/roadmap.md`, and release notes for public-facing language.
+3. Confirm `HOMEBREW_TAP_TOKEN` can write to `totocaster/homebrew-tap`.
+4. Run the local release checks.
+5. After the workflow completes, verify GitHub release assets and the Homebrew cask update.
 
 ## Cut a Release
 
@@ -23,8 +23,8 @@ make check
 make test-race
 make release-check
 make release-snapshot
-git tag -a v0.1.0 -m "Initial release"
-git push origin v0.1.0
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
 The release workflow at `.github/workflows/release.yml` publishes GitHub release artifacts and updates the Homebrew cask in `totocaster/homebrew-tap`.
