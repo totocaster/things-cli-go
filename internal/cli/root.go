@@ -37,6 +37,7 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 	cmd.PersistentFlags().BoolVar(&options.json, "json", false, "Render structured JSON output")
 
 	cmd.AddCommand(
+		newAddCmd(runtime, options),
 		newDoctorCmd(runtime, options),
 		newConfigCmd(runtime, options),
 		newCompletionCmd(runtime),

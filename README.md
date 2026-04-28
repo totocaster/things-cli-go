@@ -17,6 +17,7 @@ The repository is scaffolded from [`totocaster/cli-app-go-template`](https://git
 ## Current Command Set
 
 ```text
+th add <title>
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/totocaster/things-go/internal/paths"
+	"github.com/totocaster/things-go/internal/things"
 )
 
 // Runtime carries the process dependencies a command needs to execute.
@@ -14,6 +15,7 @@ type Runtime struct {
 	Stderr    io.Writer
 	Now       func() time.Time
 	ConfigDir func() (string, error)
+	Things    things.Client
 	Build     BuildInfo
 }
 
@@ -26,6 +28,7 @@ func DefaultRuntime(build BuildInfo) Runtime {
 		ConfigDir: func() (string, error) {
 			return paths.ConfigDir(build.Binary)
 		},
-		Build: build,
+		Things: things.NewAppleScriptClient(things.RunnerFunc(things.RunAppleScript)),
+		Build:  build,
 	}
 }

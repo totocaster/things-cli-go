@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scaffolded `th` from the Go CLI template.
 - Added Things 3 CLI planning docs and command contract.
-- Added `internal/things` model, client interface, and AppleScript runner.
+- Added `internal/things` model, client interface, AppleScript runner, and AppleScript client.
+- Added `th add` with notes, tags, scheduling, deadlines, and target placement flags.
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.

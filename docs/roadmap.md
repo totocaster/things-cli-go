@@ -9,8 +9,7 @@
 
 ## Next
 
-- Implement the AppleScript client.
-- Add MVP write commands: `add`, `rename`, `notes`, `complete`, `cancel`, `delete`, `schedule`, `deadline`, and `show`.
+- Add remaining MVP write commands: `rename`, `notes`, `complete`, `cancel`, `delete`, `schedule`, `deadline`, and `show`.
 - Add focused tests around CLI validation and AppleScript runner calls.
 - Improve `doctor` with an opt-in Automation permission check.
 

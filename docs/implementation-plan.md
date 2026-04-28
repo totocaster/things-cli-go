@@ -126,20 +126,20 @@ Status: complete.
 - Use `osascript -e` with `on run argv` for every script.
 - Pass all user input as argv. Never interpolate task names, notes, tags, or IDs into the script body.
 - Implement:
-  - `AddTodo`
-  - `RenameTodo`
-  - `SetNotes`
-  - `CompleteTodo`
-  - `CancelTodo`
-  - `ScheduleTodo`
-  - `DeleteTodo`
+  - `AddTodo` - complete
+  - `RenameTodo` - client method present, CLI pending
+  - `SetNotes` - client method present, CLI pending
+  - `CompleteTodo` - client method present, CLI pending
+  - `CancelTodo` - client method present, CLI pending
+  - `ScheduleTodo` - client method present, CLI pending
+  - `DeleteTodo` - client method present, CLI pending
   - `ShowTodo`
 - Build AppleScript date values from numeric year/month/day components, not locale-sensitive date strings.
 
 ### 3. CLI MVP
 
 - Add commands:
-  - `add`
+  - `add` - complete
   - `rename`
   - `notes`
   - `complete`

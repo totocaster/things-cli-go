@@ -20,7 +20,8 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
   - `completion`
   - `version`
 - `doctor` reports Things app path, `osascript`, config path, and build metadata.
-- `internal/things` includes the initial domain model, client interface, and AppleScript runner.
+- `internal/things` includes the initial domain model, client interface, AppleScript runner, and AppleScript client.
+- `th add` creates a to-do through the Things AppleScript client with notes, repeated tags, scheduled date, deadline, and target list/project/area options.
 - macOS-only GoReleaser targets.
 - Unit tests for command behavior and path helpers.
 - Repo docs:
@@ -36,6 +37,7 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
 ## Current Command Set
 
 ```text
+th add <title>
 th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
@@ -51,12 +53,12 @@ make test
 make build
 ./bin/th doctor
 ./bin/th doctor --json
+./bin/th add --help
 ```
 
 ## Known Follow-Up Work
 
-- Implement the AppleScript client.
-- Add the MVP Things commands.
+- Add remaining MVP Things commands.
 - Add JSON error output for `--json` mode.
 - Add interactive confirmation for destructive commands.
 - Add package-manager publishing only after the repo identity is stable.

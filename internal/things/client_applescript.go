@@ -1,0 +1,229 @@
+package things
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+)
+
+// AppleScriptClient controls Things 3 through its supported AppleScript API.
+type AppleScriptClient struct {
+	runner ScriptRunner
+}
+
+// NewAppleScriptClient creates a Things client backed by osascript.
+func NewAppleScriptClient(runner ScriptRunner) *AppleScriptClient {
+	return &AppleScriptClient{runner: runner}
+}
+
+// AddTodo creates a Things to-do and returns the ID reported by Things.
+func (c *AppleScriptClient) AddTodo(ctx context.Context, input AddTodoInput) (Todo, error) {
+	if c.runner == nil {
+		return Todo{}, errors.New("missing AppleScript runner")
+	}
+
+	args := []string{
+		input.Name,
+		input.Notes,
+		strings.Join(input.TagNames, ", "),
+		input.List,
+		input.ProjectID,
+		input.AreaID,
+	}
+	args = append(args, dateArgs(input.When)...)
+	args = append(args, dateArgs(input.Due)...)
+
+	id, err := c.runner.RunAppleScript(ctx, addTodoScript, args...)
+	if err != nil {
+		return Todo{}, err
+	}
+
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return Todo{}, errors.New("Things did not return a to-do ID")
+	}
+
+	return Todo{
+		ID:             id,
+		Name:           input.Name,
+		Notes:          input.Notes,
+		Status:         "open",
+		TagNames:       input.TagNames,
+		DueDate:        input.Due,
+		ActivationDate: input.When,
+	}, nil
+}
+
+func (c *AppleScriptClient) GetTodo(ctx context.Context, id string) (Todo, error) {
+	return Todo{}, fmt.Errorf("get todo %q: not implemented", id)
+}
+
+func (c *AppleScriptClient) RenameTodo(ctx context.Context, id string, name string) error {
+	return c.run(ctx, renameTodoScript, id, name)
+}
+
+func (c *AppleScriptClient) SetNotes(ctx context.Context, id string, notes string) error {
+	return c.run(ctx, setNotesScript, id, notes)
+}
+
+func (c *AppleScriptClient) CompleteTodo(ctx context.Context, id string) error {
+	return c.run(ctx, completeTodoScript, id)
+}
+
+func (c *AppleScriptClient) CancelTodo(ctx context.Context, id string) error {
+	return c.run(ctx, cancelTodoScript, id)
+}
+
+func (c *AppleScriptClient) ScheduleTodo(ctx context.Context, id string, date time.Time) error {
+	return c.run(ctx, scheduleTodoScript, append([]string{id}, dateArgs(&date)...)...)
+}
+
+func (c *AppleScriptClient) DeleteTodo(ctx context.Context, id string) error {
+	return c.run(ctx, deleteTodoScript, id)
+}
+
+func (c *AppleScriptClient) run(ctx context.Context, script string, args ...string) error {
+	if c.runner == nil {
+		return errors.New("missing AppleScript runner")
+	}
+
+	_, err := c.runner.RunAppleScript(ctx, script, args...)
+	return err
+}
+
+func dateArgs(date *time.Time) []string {
+	if date == nil {
+		return []string{"", "", ""}
+	}
+
+	year, month, day := date.Date()
+	return []string{
+		fmt.Sprintf("%d", year),
+		fmt.Sprintf("%d", int(month)),
+		fmt.Sprintf("%d", day),
+	}
+}
+
+const addTodoScript = `
+on run argv
+  set taskTitle to item 1 of argv
+  set taskNotes to item 2 of argv
+  set taskTags to item 3 of argv
+  set targetList to item 4 of argv
+  set targetProjectID to item 5 of argv
+  set targetAreaID to item 6 of argv
+  set whenYear to item 7 of argv
+  set whenMonth to item 8 of argv
+  set whenDay to item 9 of argv
+  set dueYear to item 10 of argv
+  set dueMonth to item 11 of argv
+  set dueDay to item 12 of argv
+
+  tell application "Things3"
+    if targetProjectID is not "" then
+      tell project id targetProjectID
+        set newToDo to make new to do with properties {name:taskTitle}
+      end tell
+    else if targetAreaID is not "" then
+      tell area id targetAreaID
+        set newToDo to make new to do with properties {name:taskTitle}
+      end tell
+    else if targetList is not "" then
+      tell list targetList
+        set newToDo to make new to do with properties {name:taskTitle}
+      end tell
+    else
+      set newToDo to make new to do with properties {name:taskTitle}
+    end if
+
+    if taskNotes is not "" then set notes of newToDo to taskNotes
+    if taskTags is not "" then set tag names of newToDo to taskTags
+
+    if dueYear is not "" then
+      set dueValue to current date
+      set year of dueValue to (dueYear as integer)
+      set month of dueValue to (dueMonth as integer)
+      set day of dueValue to (dueDay as integer)
+      set time of dueValue to 0
+      set due date of newToDo to dueValue
+    end if
+
+    if whenYear is not "" then
+      set whenValue to current date
+      set year of whenValue to (whenYear as integer)
+      set month of whenValue to (whenMonth as integer)
+      set day of whenValue to (whenDay as integer)
+      set time of whenValue to 0
+      schedule newToDo for whenValue
+    end if
+
+    return id of newToDo
+  end tell
+end run
+`
+
+const renameTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  set taskTitle to item 2 of argv
+  tell application "Things3"
+    set name of to do id taskID to taskTitle
+  end tell
+end run
+`
+
+const setNotesScript = `
+on run argv
+  set taskID to item 1 of argv
+  set taskNotes to item 2 of argv
+  tell application "Things3"
+    set notes of to do id taskID to taskNotes
+  end tell
+end run
+`
+
+const completeTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    set status of to do id taskID to completed
+  end tell
+end run
+`
+
+const cancelTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    set status of to do id taskID to canceled
+  end tell
+end run
+`
+
+const scheduleTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  set whenYear to item 2 of argv
+  set whenMonth to item 3 of argv
+  set whenDay to item 4 of argv
+  tell application "Things3"
+    set whenValue to current date
+    set year of whenValue to (whenYear as integer)
+    set month of whenValue to (whenMonth as integer)
+    set day of whenValue to (whenDay as integer)
+    set time of whenValue to 0
+    schedule to do id taskID for whenValue
+  end tell
+end run
+`
+
+const deleteTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  tell application "Things3"
+    delete to do id taskID
+  end tell
+end run
+`
