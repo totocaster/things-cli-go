@@ -15,5 +15,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `get` and built-in `list` read commands backed by AppleScript output parsing.
 - Added project, area, and search read commands.
 - Added structured JSON stderr for errors when `--json` is set.
+- Added `move` and `trash empty --yes`.
 - Switched default CLI output to text with `--json` for structured output.
 - Configured macOS-only release targets.

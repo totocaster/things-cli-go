@@ -158,6 +158,7 @@ type fakeThingsClient struct {
 	id       string
 	text     string
 	date     time.Time
+	move     things.MoveTodoInput
 	err      error
 }
 
@@ -247,9 +248,21 @@ func (f *fakeThingsClient) SetDeadline(ctx context.Context, id string, date time
 	return f.err
 }
 
+func (f *fakeThingsClient) MoveTodo(ctx context.Context, id string, input things.MoveTodoInput) error {
+	f.action = "move"
+	f.id = id
+	f.move = input
+	return f.err
+}
+
 func (f *fakeThingsClient) DeleteTodo(ctx context.Context, id string) error {
 	f.action = "delete"
 	f.id = id
+	return f.err
+}
+
+func (f *fakeThingsClient) EmptyTrash(ctx context.Context) error {
+	f.action = "empty_trash"
 	return f.err
 }
 

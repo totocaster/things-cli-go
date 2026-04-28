@@ -22,9 +22,13 @@ th rename <id> <title>
 th notes <id> --set <text>
 th schedule <id> <date>
 th deadline <id> <date>
+th move <id> --list today
+th move <id> --project <project-id>
+th move <id> --area <area-id>
 th complete <id>
 th cancel <id>
 th delete <id> --yes
+th trash empty --yes
 th show <id>
 th get <id>
 th list inbox|today|anytime|upcoming|someday|projects|areas
@@ -33,13 +37,6 @@ th doctor
 th config path|template|init
 th completion bash|zsh|fish|powershell
 th version
-```
-
-## Planned Enhancements
-
-```bash
-th trash empty --yes
-th move <id> --list today
 ```
 
 Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX and staged build plan.

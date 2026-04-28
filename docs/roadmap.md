@@ -10,8 +10,8 @@
 ## Next
 
 - Improve `doctor` with an opt-in Automation permission check.
-- Add `trash empty --yes`.
-- Add `move`.
+- Add interactive confirmation for destructive commands.
+- Add `schedule <id> none` and deadline clearing.
 
 ## Later
 

@@ -146,6 +146,7 @@ Status: complete.
   - `complete` - complete
   - `cancel` - complete
   - `delete` - complete
+  - `move` - complete
   - `schedule` - complete
   - `deadline` - complete
   - `show` - complete
@@ -165,7 +166,8 @@ Status: complete.
 
 - Detect and explain missing Things 3, missing `osascript`, invalid dates, missing IDs, missing lists, and denied Automation permission.
 - Add `doctor` checks that can safely validate Automation permission after the first AppleScript client exists.
-- Make destructive commands interactive unless `--yes` or `--no-input` is supplied.
+- Require `--yes` for destructive commands. Interactive confirmation is still deferred.
+- Add `trash empty` - complete.
 
 ### 6. Later
 

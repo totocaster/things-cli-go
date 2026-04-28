@@ -45,3 +45,10 @@ type AddTodoInput struct {
 	When      *time.Time
 	Due       *time.Time
 }
+
+// MoveTodoInput describes where an existing to-do should be moved.
+type MoveTodoInput struct {
+	List      string
+	ProjectID string
+	AreaID    string
+}

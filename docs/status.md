@@ -29,7 +29,9 @@ Build `th`, a short macOS CLI for managing Things 3 tasks through supported app 
   - `cancel`
   - `schedule`
   - `deadline`
+  - `move`
   - `delete`
+  - `trash empty`
   - `show`
 - Read commands implemented:
   - `get`
@@ -56,9 +58,13 @@ th rename <id> <title>
 th notes <id> --set <text>
 th schedule <id> <date>
 th deadline <id> <date>
+th move <id> --list today
+th move <id> --project <project-id>
+th move <id> --area <area-id>
 th complete <id>
 th cancel <id>
 th delete <id> --yes
+th trash empty --yes
 th show <id>
 th get <id>
 th list inbox|today|anytime|upcoming|someday|projects|areas
@@ -81,6 +87,8 @@ make build
 ./bin/th add --help
 ./bin/th complete --help
 ./bin/th delete --help
+./bin/th move --help
+./bin/th trash empty --help
 ./bin/th get --help
 ./bin/th list --help
 ./bin/th search --help
@@ -91,6 +99,5 @@ make build
 ## Known Follow-Up Work
 
 - Add interactive confirmation for destructive commands.
-- Add `trash empty --yes`.
-- Add `move`.
+- Add `schedule <id> none` and deadline clearing.
 - Add package-manager publishing only after the repo identity is stable.

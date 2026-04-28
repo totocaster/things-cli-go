@@ -130,6 +130,64 @@ func TestDeleteRequiresYes(t *testing.T) {
 	}
 }
 
+func TestMoveToList(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"move", "todo-id-1", "--list", "today"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "moved todo todo-id-1" {
+		t.Fatalf("unexpected output %q", got)
+	}
+	if client.action != "move" || client.move.List != "Today" {
+		t.Fatalf("unexpected client call action=%q move=%#v", client.action, client.move)
+	}
+}
+
+func TestMoveRequiresOneTarget(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"move", "todo-id-1", "--list", "today", "--area", "area-id-1"})
+
+	err := cmd.Execute()
+	if err == nil {
+		t.Fatal("expected command to fail")
+	}
+	if !strings.Contains(err.Error(), "exactly one") {
+		t.Fatalf("unexpected error %q", err)
+	}
+}
+
+func TestMoveRejectsUpcomingList(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"move", "todo-id-1", "--list", "upcoming"})
+
+	err := cmd.Execute()
+	if err == nil {
+		t.Fatal("expected command to fail")
+	}
+	if !strings.Contains(err.Error(), "unsupported move list") {
+		t.Fatalf("unexpected error %q", err)
+	}
+}
+
 func TestDeleteWithYes(t *testing.T) {
 	t.Parallel()
 
@@ -149,6 +207,46 @@ func TestDeleteWithYes(t *testing.T) {
 	}
 	if client.action != "delete" || client.id != "todo-id-1" {
 		t.Fatalf("unexpected client call action=%q id=%q", client.action, client.id)
+	}
+}
+
+func TestTrashEmptyRequiresYes(t *testing.T) {
+	t.Parallel()
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = &fakeThingsClient{}
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"trash", "empty"})
+
+	err := cmd.Execute()
+	if err == nil {
+		t.Fatal("expected command to fail")
+	}
+	if !strings.Contains(err.Error(), "trash empty requires --yes") {
+		t.Fatalf("unexpected error %q", err)
+	}
+}
+
+func TestTrashEmptyWithYes(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{}
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"trash", "empty", "--yes"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if got := strings.TrimSpace(rt.stdout.String()); got != "emptied trash" {
+		t.Fatalf("unexpected output %q", got)
+	}
+	if client.action != "empty_trash" {
+		t.Fatalf("unexpected client action %q", client.action)
 	}
 }
 

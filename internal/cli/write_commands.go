@@ -133,6 +133,45 @@ func newDeadlineCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	})
 }
 
+func newMoveCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	var list string
+	var project string
+	var area string
+
+	cmd := &cobra.Command{
+		Use:     "move <id> (--list <name>|--project <id>|--area <id>)",
+		Short:   "Move a Things to-do",
+		Args:    cobra.ExactArgs(1),
+		Example: "  th move JLMPABC123 --list today\n  th move JLMPABC123 --project JLMPPROJECT123\n  th move JLMPABC123 --area JLMPAREA123",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := requireThingsClient(runtime)
+			if err != nil {
+				return err
+			}
+
+			id, err := cleanID(args[0])
+			if err != nil {
+				return newExitError(2, err)
+			}
+
+			input, err := moveInput(list, project, area)
+			if err != nil {
+				return newExitError(2, err)
+			}
+
+			if err := client.MoveTodo(cmd.Context(), id, input); err != nil {
+				return err
+			}
+			return writeAction(runtime, root, actionResponse{ID: id, Action: "moved"}, "moved todo %s", id)
+		},
+	}
+
+	cmd.Flags().StringVar(&list, "list", "", "Move to a built-in Things list")
+	cmd.Flags().StringVar(&project, "project", "", "Move to a project by ID")
+	cmd.Flags().StringVar(&area, "area", "", "Move to an area by ID")
+	return cmd
+}
+
 func newDeleteCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	var yes bool
 
@@ -163,6 +202,44 @@ func newDeleteCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	}
 
 	cmd.Flags().BoolVar(&yes, "yes", false, "Confirm moving the to-do to Trash")
+	return cmd
+}
+
+func newTrashCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "trash",
+		Short: "Manage Things Trash",
+	}
+
+	cmd.AddCommand(newTrashEmptyCmd(runtime, root))
+	return cmd
+}
+
+func newTrashEmptyCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	var yes bool
+
+	cmd := &cobra.Command{
+		Use:     "empty",
+		Short:   "Empty Things Trash",
+		Args:    cobra.NoArgs,
+		Example: "  th trash empty --yes",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			client, err := requireThingsClient(runtime)
+			if err != nil {
+				return err
+			}
+			if !yes {
+				return newExitError(2, errors.New("trash empty requires --yes"))
+			}
+
+			if err := client.EmptyTrash(cmd.Context()); err != nil {
+				return err
+			}
+			return writeAction(runtime, root, actionResponse{Action: "trash_emptied"}, "emptied trash")
+		},
+	}
+
+	cmd.Flags().BoolVar(&yes, "yes", false, "Confirm permanently emptying Things Trash")
 	return cmd
 }
 
@@ -279,6 +356,43 @@ func cleanID(id string) (string, error) {
 		return "", errors.New("id cannot be empty")
 	}
 	return id, nil
+}
+
+func moveInput(list string, project string, area string) (things.MoveTodoInput, error) {
+	if countNonEmpty(list, project, area) != 1 {
+		return things.MoveTodoInput{}, errors.New("exactly one of --list, --project, or --area is required")
+	}
+
+	normalizedList, err := normalizeMoveList(list)
+	if err != nil {
+		return things.MoveTodoInput{}, err
+	}
+
+	return things.MoveTodoInput{
+		List:      normalizedList,
+		ProjectID: strings.TrimSpace(project),
+		AreaID:    strings.TrimSpace(area),
+	}, nil
+}
+
+func normalizeMoveList(value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", nil
+	}
+
+	switch strings.ToLower(value) {
+	case "inbox":
+		return "Inbox", nil
+	case "today":
+		return "Today", nil
+	case "anytime":
+		return "Anytime", nil
+	case "someday":
+		return "Someday", nil
+	default:
+		return "", fmt.Errorf("unsupported move list %q; use inbox, today, anytime, or someday", value)
+	}
 }
 
 func writeAction(runtime app.Runtime, root *rootOptions, response actionResponse, format string, args ...any) error {

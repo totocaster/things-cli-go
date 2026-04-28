@@ -125,8 +125,16 @@ func (c *AppleScriptClient) SetDeadline(ctx context.Context, id string, date tim
 	return c.run(ctx, setDeadlineScript, append([]string{id}, dateArgs(&date)...)...)
 }
 
+func (c *AppleScriptClient) MoveTodo(ctx context.Context, id string, input MoveTodoInput) error {
+	return c.run(ctx, moveTodoScript, id, input.List, input.ProjectID, input.AreaID)
+}
+
 func (c *AppleScriptClient) DeleteTodo(ctx context.Context, id string) error {
 	return c.run(ctx, deleteTodoScript, id)
+}
+
+func (c *AppleScriptClient) EmptyTrash(ctx context.Context) error {
+	return c.run(ctx, emptyTrashScript)
 }
 
 func (c *AppleScriptClient) ShowTodo(ctx context.Context, id string) error {
@@ -433,6 +441,34 @@ on run argv
   set taskID to item 1 of argv
   tell application "Things3"
     delete to do id taskID
+  end tell
+end run
+`
+
+const moveTodoScript = `
+on run argv
+  set taskID to item 1 of argv
+  set targetList to item 2 of argv
+  set targetProjectID to item 3 of argv
+  set targetAreaID to item 4 of argv
+
+  tell application "Things3"
+    set selectedToDo to to do id taskID
+    if targetProjectID is not "" then
+      set project of selectedToDo to project id targetProjectID
+    else if targetAreaID is not "" then
+      set area of selectedToDo to area id targetAreaID
+    else
+      move selectedToDo to list targetList
+    end if
+  end tell
+end run
+`
+
+const emptyTrashScript = `
+on run argv
+  tell application "Things3"
+    empty trash
   end tell
 end run
 `
