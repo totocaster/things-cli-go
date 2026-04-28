@@ -82,25 +82,8 @@ th version
 ## Verification Commands
 
 ```bash
-go mod tidy
-make fmt
-make test
-make build
-./bin/th doctor
-./bin/th doctor --json
-./bin/th doctor --help
-./bin/th add --help
-./bin/th complete --help
-./bin/th schedule --help
-./bin/th deadline --help
-./bin/th delete --help
-./bin/th move --help
-./bin/th trash empty --help
-./bin/th get --help
-./bin/th list --help
-./bin/th search --help
-./bin/th delete bogus
-./bin/th delete bogus --json
+make check
+make test-race
 ```
 
 ## Known Follow-Up Work

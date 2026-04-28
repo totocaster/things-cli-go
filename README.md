@@ -47,11 +47,8 @@ Read [docs/implementation-plan.md](docs/implementation-plan.md) for the CLI UX a
 ## Development Commands
 
 ```bash
-go mod tidy
-make fmt
-make test
-make build
-./bin/th doctor
+make check
+make test-race
 ```
 
 ## Project Structure
