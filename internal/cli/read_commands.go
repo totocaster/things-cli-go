@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -43,10 +44,10 @@ func newGetCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 
 func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	return &cobra.Command{
-		Use:     "list <inbox|today|anytime|upcoming|someday|projects|areas>",
+		Use:     "list <inbox|today|anytime|upcoming|someday|logbook|projects|areas>",
 		Short:   "List Things items",
 		Args:    cobra.ExactArgs(1),
-		Example: "  th list today\n  th list projects\n  th list inbox --json",
+		Example: "  th list today\n  th list logbook\n  th list projects\n  th list inbox --json",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := requireThingsClient(runtime)
 			if err != nil {
@@ -68,7 +69,7 @@ func newListCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 				return writeAreas(runtime, root, areas)
 			}
 
-			list, err := normalizeList(args[0])
+			list, err := normalizeReadList(args[0])
 			if err != nil {
 				return newExitError(2, err)
 			}
@@ -98,6 +99,15 @@ func newTodayCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 		short:   "List Things Today to-dos",
 		example: "  th today\n  th today --json",
 		list:    "Today",
+	})
+}
+
+func newLogbookCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
+	return newBuiltInListCmd(runtime, root, builtInListCommandOptions{
+		use:     "logbook",
+		short:   "List logged Things items",
+		example: "  th logbook\n  th logbook --json",
+		list:    "Logbook",
 	})
 }
 
@@ -157,6 +167,30 @@ func newSearchCmd(runtime app.Runtime, root *rootOptions) *cobra.Command {
 	}
 }
 
+func normalizeReadList(value string) (string, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", nil
+	}
+
+	switch strings.ToLower(value) {
+	case "inbox":
+		return "Inbox", nil
+	case "today":
+		return "Today", nil
+	case "anytime":
+		return "Anytime", nil
+	case "upcoming":
+		return "Upcoming", nil
+	case "someday":
+		return "Someday", nil
+	case "logbook":
+		return "Logbook", nil
+	default:
+		return "", errors.New("unsupported list " + strconv.Quote(value) + "; use inbox, today, anytime, upcoming, someday, logbook, projects, or areas")
+	}
+}
+
 func writeTodos(runtime app.Runtime, root *rootOptions, todos []things.Todo) error {
 	if root.json {
 		if todos == nil {
@@ -166,7 +200,7 @@ func writeTodos(runtime app.Runtime, root *rootOptions, todos []things.Todo) err
 	}
 
 	for _, todo := range todos {
-		if err := writeTodoLine(runtime, todo); err != nil {
+		if err := writeTodoListLine(runtime, todo); err != nil {
 			return err
 		}
 	}
@@ -182,7 +216,7 @@ func writeProjects(runtime app.Runtime, root *rootOptions, projects []things.Pro
 	}
 
 	for _, project := range projects {
-		if err := writeProjectLine(runtime, project); err != nil {
+		if err := writeProjectListLine(runtime, project); err != nil {
 			return err
 		}
 	}
@@ -242,8 +276,20 @@ func writeTodoLine(runtime app.Runtime, todo things.Todo) error {
 	return output.Line(runtime.Stdout, "%s\t%s", todo.ID, todo.Name)
 }
 
-func writeProjectLine(runtime app.Runtime, project things.Project) error {
-	return output.Line(runtime.Stdout, "%s\t%s", project.ID, project.Name)
+func writeTodoListLine(runtime app.Runtime, todo things.Todo) error {
+	return output.Line(runtime.Stdout, "%s\t%s\t%s", todo.ID, displayStatus(todo.Status), todo.Name)
+}
+
+func writeProjectListLine(runtime app.Runtime, project things.Project) error {
+	return output.Line(runtime.Stdout, "%s\t%s\t%s", project.ID, displayStatus(project.Status), project.Name)
+}
+
+func displayStatus(status string) string {
+	status = strings.TrimSpace(status)
+	if status == "" {
+		return "unknown"
+	}
+	return status
 }
 
 func writeAreaLine(runtime app.Runtime, area things.Area) error {

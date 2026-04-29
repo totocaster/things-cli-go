@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-04-29
+
 ### Added
 
 - Scaffolded `th` from the Go CLI template.
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added GoReleaser Homebrew cask publishing for `totocaster/homebrew-tap`.
 - Added CI release snapshot validation and stronger release workflow checks.
 - Added a read-only SQLite Things client for fast read commands.
+- Added `th logbook` and `th list logbook` for logged Things items.
 
 ### Fixed
 
@@ -36,5 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Switched default CLI output to text with `--json` for structured output.
 - Switched read-only commands from AppleScript reads to direct read-only Things database reads.
+- Changed list-style text output to include each item's Things status.
+- Changed read-only list filtering to respect Things Logbook membership via the local log date.
 - Configured macOS-only release targets.
 - Aligned module and release URLs with `totocaster/things-cli-go`.

@@ -68,6 +68,7 @@ func newRootCmd(runtime app.Runtime) *cobra.Command {
 		newListCmd(runtime, options),
 		newInboxCmd(runtime, options),
 		newTodayCmd(runtime, options),
+		newLogbookCmd(runtime, options),
 		newSearchCmd(runtime, options),
 		newDoctorCmd(runtime, options),
 		newConfigCmd(runtime, options),

@@ -19,13 +19,13 @@ func TestSQLiteClientReadsBuiltInListsAndGet(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListTodos Today returned error: %v", err)
 	}
-	assertTodoIDs(t, today, []string{"a-today", "b-today-done"})
+	assertTodoIDs(t, today, []string{"a-today", "b-today-done", "due-today"})
 
 	anytime, err := client.ListTodos(context.Background(), "Anytime")
 	if err != nil {
 		t.Fatalf("ListTodos Anytime returned error: %v", err)
 	}
-	assertTodoIDs(t, anytime, []string{"a-today", "b-today-done", "c-anytime"})
+	assertTodoIDs(t, anytime, []string{"a-today", "b-today-done", "due-today", "c-anytime"})
 
 	upcoming, err := client.ListTodos(context.Background(), "Upcoming")
 	if err != nil {
@@ -38,6 +38,12 @@ func TestSQLiteClientReadsBuiltInListsAndGet(t *testing.T) {
 		t.Fatalf("ListTodos Someday returned error: %v", err)
 	}
 	assertTodoIDs(t, someday, []string{"e-someday"})
+
+	logbook, err := client.ListTodos(context.Background(), "Logbook")
+	if err != nil {
+		t.Fatalf("ListTodos Logbook returned error: %v", err)
+	}
+	assertTodoIDs(t, logbook, []string{"p-done", "old-done", "canceled-alpha"})
 
 	todo, err := client.GetTodo(context.Background(), "a-today")
 	if err != nil {
@@ -147,6 +153,7 @@ CREATE TABLE TMTask (
   userModificationDate REAL,
   type INTEGER,
   status INTEGER,
+  stopDate REAL,
   trashed INTEGER,
   title TEXT,
   notes TEXT,
@@ -180,6 +187,10 @@ CREATE TABLE TMArea (
 CREATE TABLE TMAreaTag (
   areas TEXT NOT NULL,
   tags TEXT NOT NULL
+);
+CREATE TABLE TMSettings (
+  uuid TEXT PRIMARY KEY,
+  manualLogDate REAL
 );`)
 
 	today := encodeThingsDate(now)
@@ -187,31 +198,35 @@ CREATE TABLE TMAreaTag (
 	oldDate := encodeThingsDate(now.AddDate(0, 0, -1))
 	created := float64(time.Date(2026, time.April, 27, 10, 0, 0, 0, time.Local).Unix())
 	modified := float64(time.Date(2026, time.April, 28, 10, 0, 0, 0, time.Local).Unix())
+	logDate := modified
+	unloggedStop := modified + 3600
 
 	mustExec(t, db, `INSERT INTO TMTag (uuid, title, "index") VALUES (?, ?, ?)`, "tag-work", "Work", 10)
 	mustExec(t, db, `INSERT INTO TMTag (uuid, title, "index") VALUES (?, ?, ?)`, "tag-errand", "Errand", -10)
+	mustExec(t, db, `INSERT INTO TMSettings (uuid, manualLogDate) VALUES (?, ?)`, "settings", logDate)
 
-	insertTask := func(id string, taskType int, status int, trashed int, title string, notes string, start int, startDate any, deadline any, index int, todayIndex int, project string) {
+	insertTask := func(id string, taskType int, status int, stopDate any, trashed int, title string, notes string, start int, startDate any, deadline any, index int, todayIndex int, project string) {
 		t.Helper()
 		mustExec(t, db, `
 INSERT INTO TMTask (
-  uuid, creationDate, userModificationDate, type, status, trashed, title, notes,
+  uuid, creationDate, userModificationDate, type, status, stopDate, trashed, title, notes,
   start, startDate, deadline, "index", todayIndex, area, project, heading
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, '')`,
-			id, created, modified, taskType, status, trashed, title, notes,
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, '')`,
+			id, created, modified, taskType, status, stopDate, trashed, title, notes,
 			start, startDate, deadline, index, todayIndex, project)
 	}
 
-	insertTask("a-today", 0, 0, 0, "Alpha today", "note text", 1, today, tomorrow, -30, -30, "")
-	insertTask("b-today-done", 0, 3, 0, "Done today", "", 1, today, nil, -20, 0, "")
-	insertTask("c-anytime", 0, 0, 0, "Alpha anytime", "", 1, nil, nil, 10, 0, "")
-	insertTask("d-upcoming", 0, 0, 0, "Future task", "", 2, tomorrow, nil, 0, 0, "")
-	insertTask("e-someday", 0, 0, 0, "Someday task", "", 2, nil, nil, 0, 0, "")
-	insertTask("old-done", 0, 3, 0, "Old done", "", 1, oldDate, nil, -100, 0, "")
-	insertTask("nested-alpha", 0, 0, 0, "Alpha nested", "", 1, nil, nil, -200, 0, "p-open")
-	insertTask("canceled-alpha", 0, 2, 0, "Alpha canceled", "", 1, nil, nil, -300, 0, "")
-	insertTask("p-open", 1, 0, 0, "Project One", "", 1, nil, tomorrow, -1, 0, "")
-	insertTask("p-done", 1, 3, 0, "Project Done", "", 1, nil, nil, -2, 0, "")
+	insertTask("a-today", 0, 0, nil, 0, "Alpha today", "note text", 1, today, tomorrow, -30, -30, "")
+	insertTask("b-today-done", 0, 3, unloggedStop, 0, "Done today", "", 1, today, nil, -20, 0, "")
+	insertTask("c-anytime", 0, 0, nil, 0, "Alpha anytime", "", 1, nil, nil, 10, 0, "")
+	insertTask("due-today", 0, 0, nil, 0, "Due today", "", 2, today, nil, 0, 0, "")
+	insertTask("d-upcoming", 0, 0, nil, 0, "Future task", "", 2, tomorrow, nil, 0, 0, "")
+	insertTask("e-someday", 0, 0, nil, 0, "Someday task", "", 2, nil, nil, 0, 0, "")
+	insertTask("old-done", 0, 3, modified-200, 0, "Old done", "", 1, oldDate, nil, -100, 0, "")
+	insertTask("nested-alpha", 0, 0, nil, 0, "Alpha nested", "", 1, nil, nil, -200, 0, "p-open")
+	insertTask("canceled-alpha", 0, 2, modified-300, 0, "Alpha canceled", "", 1, nil, nil, -300, 0, "")
+	insertTask("p-open", 1, 0, nil, 0, "Project One", "", 1, nil, tomorrow, -1, 0, "")
+	insertTask("p-done", 1, 3, modified-100, 0, "Project Done", "", 1, nil, nil, -2, 0, "")
 
 	mustExec(t, db, `INSERT INTO TMTaskTag (tasks, tags) VALUES (?, ?)`, "a-today", "tag-work")
 	mustExec(t, db, `INSERT INTO TMTaskTag (tasks, tags) VALUES (?, ?)`, "a-today", "tag-errand")

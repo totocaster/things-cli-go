@@ -50,6 +50,7 @@ smoke: build
 	$(BUILD_DIR)/$(BINARY) list --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) inbox --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) today --help >/dev/null
+	$(BUILD_DIR)/$(BINARY) logbook --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) search --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) schedule --help >/dev/null
 	$(BUILD_DIR)/$(BINARY) deadline --help >/dev/null

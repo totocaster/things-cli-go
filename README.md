@@ -12,7 +12,7 @@ It reads Things data directly from the local Things database in read-only mode f
 ## Highlights
 
 - Fast task capture with notes, tags, scheduling, deadlines, and target placement.
-- Fast read commands for individual to-dos, built-in lists, projects, areas, and search.
+- Fast read commands for individual to-dos, built-in lists, Logbook, projects, areas, and search.
 - Update commands for names, notes, schedule dates, deadlines, list/project/area moves, completion, cancellation, and app reveal.
 - Script-friendly output with concise text by default, `--json` when you need structured data, and `--quiet` when only the exit code matters.
 - Destructive commands require `--yes`.
@@ -66,8 +66,8 @@ th doctor --check-automation
 | --- | --- |
 | `th add "Buy milk"` | Create a to-do in Things. |
 | `th add "Buy milk" --today --deadline 2026-05-01 --tag Errand` | Create with schedule, deadline, and tags. |
-| `th today` / `th inbox` | Show common Things lists quickly. |
-| `th list inbox\|today\|anytime\|upcoming\|someday` | List built-in Things lists. |
+| `th today` / `th inbox` / `th logbook` | Show common Things lists quickly. |
+| `th list inbox\|today\|anytime\|upcoming\|someday\|logbook` | List built-in Things lists. |
 | `th list projects` / `th list areas` | List project and area IDs for move/create commands. |
 | `th get <id>` | Show one to-do with status, tags, dates, and notes. |
 | `th search <query>` | Search Things to-dos. |
@@ -112,6 +112,8 @@ th show JLMPABC123
 
 ```bash
 th today
+JLMPABC123	open	Send invoice
+JLMPDEF456	completed	Pay bill
 ```
 
 Use `--json` for scripts and agents:

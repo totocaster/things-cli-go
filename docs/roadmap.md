@@ -3,7 +3,7 @@
 ## Now
 
 - Keep the current command contract stable and covered by tests.
-- Keep read-only SQLite behavior aligned with existing read command output.
+- Keep read-only SQLite behavior aligned with Things list state, including active-list and Logbook membership.
 - Keep non-mutating smoke checks current as commands change.
 - Keep macOS-only release wiring aligned with the `th` binary.
 - Verify the Homebrew cask after the first tagged release.

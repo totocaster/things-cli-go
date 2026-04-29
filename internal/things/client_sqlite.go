@@ -101,22 +101,30 @@ func (c *SQLiteClient) ListTodos(ctx context.Context, list string) ([]Todo, erro
 	var args []any
 	switch strings.ToLower(strings.TrimSpace(list)) {
 	case "inbox":
-		where = sqliteTopLevelTodoFilter + ` AND t.status = 0 AND t.start = 0`
+		where = sqliteTopLevelTodoFilter + ` AND ` + sqliteUnloggedStatusFilter + ` AND t.start = 0`
 		orderBy = `t."index", t.uuid`
 	case "today":
-		where = sqliteTopLevelTodoFilter + ` AND t.status IN (0, 3) AND t.start = 1 AND t.startDate = ?`
+		where = sqliteTopLevelTodoFilter + ` AND ` + sqliteUnloggedStatusFilter + ` AND (` +
+			`(t.start = 1 AND t.startDate IS NOT NULL) OR ` +
+			`(t.start = 2 AND t.startDate IS NOT NULL AND t.startDate <= ?) OR ` +
+			`t.deadline = ?)`
 		orderBy = `CASE WHEN t.todayIndex = 0 THEN 1 ELSE 0 END, t.todayIndex, t."index", t.uuid`
-		args = append(args, today)
+		args = append(args, today, today)
 	case "anytime":
-		where = sqliteTopLevelTodoFilter + ` AND ((t.status = 0 AND t.start = 1) OR (t.status = 3 AND t.start = 1 AND t.startDate = ?))`
+		where = sqliteTopLevelTodoFilter + ` AND ` + sqliteUnloggedStatusFilter + ` AND ` +
+			`(t.start = 1 OR (t.start = 2 AND t.startDate IS NOT NULL AND t.startDate <= ?))`
 		orderBy = `t."index", t.uuid`
 		args = append(args, today)
 	case "upcoming":
-		where = sqliteTopLevelTodoFilter + ` AND t.status = 0 AND t.start = 2 AND t.startDate IS NOT NULL`
+		where = sqliteTopLevelTodoFilter + ` AND ` + sqliteUnloggedStatusFilter + ` AND t.start = 2 AND t.startDate > ?`
 		orderBy = `t.startDate, t."index", t.uuid`
+		args = append(args, today)
 	case "someday":
-		where = sqliteTopLevelTodoFilter + ` AND t.status = 0 AND t.start = 2 AND t.startDate IS NULL`
+		where = sqliteTopLevelTodoFilter + ` AND ` + sqliteUnloggedStatusFilter + ` AND t.start = 2 AND t.startDate IS NULL`
 		orderBy = `t."index", t.uuid`
+	case "logbook":
+		where = sqliteTopLevelItemFilter + ` AND t.type IN (0, 1) AND ` + sqliteLoggedStatusFilter
+		orderBy = `t.stopDate DESC, t."index", t.uuid`
 	default:
 		return nil, fmt.Errorf("unsupported Things list %q", list)
 	}
@@ -132,7 +140,7 @@ func (c *SQLiteClient) SearchTodos(ctx context.Context, query string) ([]Todo, e
 	}
 
 	return c.queryTodos(ctx,
-		sqliteTopLevelTodoFilter+` AND t.status = 0 AND (`+
+		sqliteTopLevelTodoFilter+` AND `+sqliteUnloggedStatusFilter+` AND (`+
 			`instr(lower(coalesce(t.title, '')), ?) > 0 OR `+
 			`instr(lower(coalesce(t.notes, '')), ?) > 0 OR `+
 			`instr(lower(coalesce(ts.tag_names, '')), ?) > 0)`,
@@ -363,7 +371,15 @@ func decodeUnixTimestampDate(value sql.NullFloat64) *time.Time {
 	return &decoded
 }
 
-const sqliteTopLevelTodoFilter = `t.type = 0 AND t.trashed = 0 AND coalesce(t.project, '') = '' AND coalesce(t.area, '') = '' AND coalesce(t.heading, '') = ''`
+const sqliteLogDateExpression = `(SELECT coalesce(max(manualLogDate), 0) FROM TMSettings)`
+
+const sqliteTopLevelItemFilter = `t.trashed = 0 AND coalesce(t.project, '') = '' AND coalesce(t.area, '') = '' AND coalesce(t.heading, '') = ''`
+
+const sqliteTopLevelTodoFilter = `t.type = 0 AND ` + sqliteTopLevelItemFilter
+
+const sqliteUnloggedStatusFilter = `(t.status = 0 OR (t.status IN (2, 3) AND (t.stopDate IS NULL OR t.stopDate > ` + sqliteLogDateExpression + `)))`
+
+const sqliteLoggedStatusFilter = `t.status IN (2, 3) AND t.stopDate IS NOT NULL AND t.stopDate <= ` + sqliteLogDateExpression
 
 const sqliteTodoSelect = `
 WITH tag_summary AS (

@@ -60,7 +60,7 @@ func TestListTodayText(t *testing.T) {
 	client := &fakeThingsClient{
 		listTodo: []things.Todo{
 			{ID: "todo-id-1", Name: "Buy milk", Status: "open"},
-			{ID: "todo-id-2", Name: "Call Sam", Status: "open"},
+			{ID: "todo-id-2", Name: "Call Sam", Status: "completed"},
 		},
 	}
 
@@ -79,7 +79,7 @@ func TestListTodayText(t *testing.T) {
 	}
 
 	got := strings.TrimSpace(rt.stdout.String())
-	want := "todo-id-1\tBuy milk\ntodo-id-2\tCall Sam"
+	want := "todo-id-1\topen\tBuy milk\ntodo-id-2\tcompleted\tCall Sam"
 	if got != want {
 		t.Fatalf("unexpected output %q", got)
 	}
@@ -107,7 +107,62 @@ func TestTodayShortcutText(t *testing.T) {
 	if client.listName != "Today" {
 		t.Fatalf("unexpected list name %q", client.listName)
 	}
-	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tBuy milk" {
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\topen\tBuy milk" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestLogbookShortcutText(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		listTodo: []things.Todo{
+			{ID: "todo-id-1", Name: "Done item", Status: "completed"},
+			{ID: "todo-id-2", Name: "Canceled item", Status: "canceled"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"logbook"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if client.listName != "Logbook" {
+		t.Fatalf("unexpected list name %q", client.listName)
+	}
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tcompleted\tDone item\ntodo-id-2\tcanceled\tCanceled item" {
+		t.Fatalf("unexpected output %q", got)
+	}
+}
+
+func TestListLogbookText(t *testing.T) {
+	t.Parallel()
+
+	client := &fakeThingsClient{
+		listTodo: []things.Todo{
+			{ID: "todo-id-1", Name: "Done item", Status: "completed"},
+		},
+	}
+
+	rt := newTestRuntime(t)
+	rt.runtime.Things = client
+
+	cmd := newRootCmd(rt.runtime)
+	cmd.SetArgs([]string{"list", "logbook"})
+
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute returned error: %v", err)
+	}
+
+	if client.listName != "Logbook" {
+		t.Fatalf("unexpected list name %q", client.listName)
+	}
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tcompleted\tDone item" {
 		t.Fatalf("unexpected output %q", got)
 	}
 }
@@ -211,7 +266,7 @@ func TestListProjectsText(t *testing.T) {
 	}
 
 	got := strings.TrimSpace(rt.stdout.String())
-	want := "project-id-1\tHouse\nproject-id-2\tWork"
+	want := "project-id-1\topen\tHouse\nproject-id-2\topen\tWork"
 	if got != want {
 		t.Fatalf("unexpected output %q", got)
 	}
@@ -339,7 +394,7 @@ func TestSearchText(t *testing.T) {
 	if client.query != "milk" {
 		t.Fatalf("unexpected query %q", client.query)
 	}
-	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\tBuy milk" {
+	if got := strings.TrimSpace(rt.stdout.String()); got != "todo-id-1\topen\tBuy milk" {
 		t.Fatalf("unexpected output %q", got)
 	}
 }
@@ -387,7 +442,7 @@ func TestListRejectsUnsupportedList(t *testing.T) {
 	rt.runtime.Things = &fakeThingsClient{}
 
 	cmd := newRootCmd(rt.runtime)
-	cmd.SetArgs([]string{"list", "logbook"})
+	cmd.SetArgs([]string{"list", "missing"})
 
 	err := cmd.Execute()
 	if err == nil {
